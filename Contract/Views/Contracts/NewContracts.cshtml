@@ -1,0 +1,563 @@
+﻿@using DataAccess.Extentions;
+@model IEnumerable<DataAccess.Models.Contract>
+
+@{
+    ViewData["Title"] = "لیست قراردادها";
+}
+
+<!-- استایل‌های سفارشی -->
+<style>
+    .modern-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    }
+
+    .modern-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        position: relative;
+    }
+
+        .modern-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0,0 L1000,100 L0,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        position: relative;
+    }
+
+    .btn-modern {
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-modern-primary {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+    }
+
+        .btn-modern-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+            color: white;
+        }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transition: all 0.3s ease;
+        border-left: 4px solid #667eea;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .modern-table {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 2px solid #667eea;
+    }
+
+        .table-header th {
+            font-weight: 700;
+            color: #2c3e50;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            border: none;
+            font-size: 0.95rem;
+        }
+
+    .table-body tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .table-body tr:hover {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            transform: scale(1.01);
+        }
+
+    .table-body td {
+        padding: 1.2rem 1rem;
+        vertical-align: middle;
+        text-align: center;
+        border: none;
+        font-weight: 500;
+    }
+
+    .contract-number {
+        font-weight: 700;
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    .contract-title {
+        color: #5a6c7d;
+        font-weight: 600;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .amount-badge {
+        background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        box-shadow: 0 3px 10px rgba(0, 176, 155, 0.3);
+    }
+
+    .date-badge {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+
+    .btn-action {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: none;
+        color: white;
+        text-decoration: none;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #fd746c 0%, #ff9068 100%);
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px) scale(1.1);
+        color: white;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .search-section {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 2rem;
+    }
+
+    .search-input {
+        border: none;
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .search-input:focus {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-in;
+    }
+
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .filter-badge {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-left: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .filter-badge:hover {
+            background: #bbdefb;
+            transform: scale(1.05);
+        }
+</style>
+
+<div class="modern-card fade-in">
+    <!-- هدر زیبا -->
+    <div class="modern-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-file-contract me-3"></i>
+                    مدیریت قراردادها
+                </h1>
+                <p class="page-subtitle">
+                    مشاهده، مدیریت و پیگیری کلیه قراردادهای سیستم
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-action="Create" class="btn-modern btn-modern-primary pulse">
+                    <i class="fas fa-plus-circle me-2"></i>
+                    ایجاد قرارداد جدید
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- آمار و خلاصه -->
+    <div class="card-body">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number">@Model.Count()</div>
+                <div class="stat-label">
+                    <i class="fas fa-file-contract me-2"></i>
+                    کل قراردادها
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">@Model.Count(c => c.CreatedAt?.Date == DateTime.Today)</div>
+                <div class="stat-label">
+                    <i class="fas fa-calendar-day me-2"></i>
+                    امروز اضافه شده
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">@Model.Count(c => c.Amount > 0)</div>
+                <div class="stat-label">
+                    <i class="fas fa-coins me-2"></i>
+                    دارای مبلغ
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">@Model.Select(c => c.Employer).Distinct().Count()</div>
+                <div class="stat-label">
+                    <i class="fas fa-users me-2"></i>
+                    طرف‌های قرارداد
+                </div>
+            </div>
+        </div>
+
+        <!-- بخش جستجو و فیلتر -->
+        <div class="search-section">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control search-input" placeholder="جستجو در قراردادها..." id="searchInput">
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex justify-content-md-end gap-2 flex-wrap">
+                        <span class="filter-badge">
+                            <i class="fas fa-filter me-1"></i>
+                            فیلترها
+                        </span>
+                        <span class="filter-badge">
+                            <i class="fas fa-sort-amount-down me-1"></i>
+                            مرتب‌سازی
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جدول قراردادها -->
+        <div class="modern-table">
+            <div class="table-responsive">
+                <table class="table" id="contractsTable">
+                    <thead class="table-header">
+                        <tr>
+                            <th>
+                                <i class="fas fa-hashtag me-2"></i>
+                                شماره قرارداد
+                            </th>
+                            <th>
+                                <i class="fas fa-heading me-2"></i>
+                                عنوان قرارداد
+                            </th>
+                            <th>
+                                <i class="fas fa-user-tie me-2"></i>
+                                طرف اول
+                            </th>
+                            <th>
+                                <i class="fas fa-money-bill-wave me-2"></i>
+                                مبلغ قرارداد
+                            </th>
+                            <th>
+                                <i class="fas fa-calendar-plus me-2"></i>
+                                تاریخ ایجاد
+                            </th>
+                            <th>
+                                <i class="fas fa-cogs me-2"></i>
+                                عملیات
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-body">
+                        @if (Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="contract-number">@item.ContractNumber</span>
+                                    </td>
+                                    <td>
+                                        <span class="contract-title" title="@item.Title">@item.Title</span>
+                                    </td>
+                                    <td>
+                                        <span class="employer-name">@item.Employer</span>
+                                    </td>
+                                    <td>
+                                        <span class="amount-badge">@item.Amount.ToString("N0") ریال</span>
+                                    </td>
+                                    <td>
+                                        <span class="date-badge">
+                                            <i class="fas fa-clock me-1"></i>
+                                            @item.CreatedAt?.ToPersianDate()
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-view" title="مشاهده جزئیات">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit" title="ویرایش">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete" title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fas fa-file-contract"></i>
+                                        <h4 class="mt-3">هیچ قراردادی یافت نشد</h4>
+                                        <p class="text-muted mb-4">هنوز هیچ قراردادی در سیستم ثبت نشده است</p>
+                                        <a asp-action="Create" class="btn-modern btn-modern-primary">
+                                            <i class="fas fa-plus-circle me-2"></i>
+                                            ایجاد اولین قرارداد
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- پاورقی و اطلاعات اضافی -->
+        <div class="mt-4 text-center">
+            <p class="text-muted">
+                <i class="fas fa-info-circle me-2"></i>
+                نمایش @Model.Count() قرارداد |
+                آخرین بروزرسانی: @DateTime.Now.ToPersianDate()
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- اسکریپت‌های تعاملی -->
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // جستجوی زنده در جدول
+            const searchInput = document.getElementById('searchInput');
+            const tableRows = document.querySelectorAll('#contractsTable tbody tr');
+
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+
+                tableRows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = '';
+                        row.classList.add('fade-in');
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+
+            // انیمیشن برای ردیف‌ها
+            tableRows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.1}s`;
+                row.classList.add('fade-in');
+            });
+
+            // تأیید حذف
+            const deleteButtons = document.querySelectorAll('.btn-delete');
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (!confirm('آیا از حذف این قرارداد اطمینان دارید؟')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // نمایش tooltip
+            const tooltips = document.querySelectorAll('[title]');
+            tooltips.forEach(element => {
+                element.setAttribute('data-bs-toggle', 'tooltip');
+            });
+
+            // راه‌اندازی tooltip‌های Bootstrap
+            if (typeof bootstrap !== 'undefined') {
+                const tooltipList = [...document.querySelectorAll('[data-bs-toggle="tooltip"]')]
+                    .map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            }
+        });
+
+        // افکت تایپ برای عنوان
+        function typeWriter(element, text, speed = 100) {
+            let i = 0;
+            element.innerHTML = '';
+
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // اجرای افکت تایپ پس از لود صفحه
+        window.addEventListener('load', function() {
+            const titleElement = document.querySelector('.page-title');
+            const originalText = titleElement.innerHTML;
+            typeWriter(titleElement, originalText);
+        });
+    </script>
+}

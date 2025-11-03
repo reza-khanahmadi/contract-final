@@ -1,0 +1,539 @@
+﻿@model DataAccess.Models.OldContracts
+@{
+    ViewData["Title"] = "جزئیات قرارداد قدیمی";
+}
+
+<!-- استایل‌های سفارشی -->
+<style>
+    .contract-details-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .contract-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        position: relative;
+    }
+
+        .contract-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0,0 L1000,100 L0,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+    .contract-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .contract-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        position: relative;
+    }
+
+    .detail-section {
+        padding: 2rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .detail-section:last-child {
+            border-bottom: none;
+        }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #5a6c7d;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .detail-value {
+        color: #2c3e50;
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+
+    .file-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.5rem 1rem;
+        background: #e3f2fd;
+        color: #1976d2;
+        border-radius: 20px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid #bbdefb;
+    }
+
+        .file-badge:hover {
+            background: #bbdefb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(25, 118, 210, 0.2);
+            color: #1976d2;
+            text-decoration: none;
+        }
+
+    .supplement-card {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+        .supplement-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .supplement-header {
+        display: flex;
+        justify-content: between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .supplement-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .supplement-number {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .status-active {
+        background: #e8f5e8;
+        color: #2e7d32;
+    }
+
+    .status-expired {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .btn-modern {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-modern-secondary {
+        background: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-modern-secondary:hover {
+            background: #5a6268;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        }
+
+    .btn-modern-primary {
+        background: #667eea;
+        color: white;
+        border: none;
+    }
+
+        .btn-modern-primary:hover {
+            background: #5a6fd8;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e0e0e0;
+        }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px #667eea;
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .highlight-box {
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border-left: 4px solid #667eea;
+    }
+</style>
+
+<div class="contract-details-card fade-in">
+    <!-- هدر زیبا -->
+    <div class="contract-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="contract-title">
+                    <i class="fas fa-file-contract me-2"></i>
+                    @Model.Title
+                </h1>
+                <p class="contract-subtitle">
+                    <i class="fas fa-hashtag me-2"></i>
+                    شماره قرارداد: @Model.ContractNumber
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                @* <span class="status-badge @(DateTime.Now <= Model.EndDate ? "status-active" : "status-expired")">
+                    <i class="fas @(DateTime.Now <= Model.EndDate ? "fa-check-circle" : "fa-exclamation-circle") me-1"></i>
+                    @(DateTime.Now <= Model.EndDate ? "فعال" : "منقضی")
+                </span> *@
+            </div>
+        </div>
+    </div>
+
+    <!-- اطلاعات اصلی قرارداد -->
+    <div class="detail-section">
+        <h3 class="section-title">
+            <i class="fas fa-info-circle"></i>
+            اطلاعات اصلی قرارداد
+        </h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-tag"></i>
+                    موضوع قرارداد
+                </span>
+                <div class="detail-value">@Model.ContractSubject</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-layer-group"></i>
+                    نوع قرارداد
+                </span>
+                <div class="detail-value">@Model.ContractType</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-building"></i>
+                    دپارتمان
+                </span>
+                <div class="detail-value">@(Model.Department?.DepartmentName ?? "نامشخص")</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-user-tie"></i>
+                    کارفرما
+                </span>
+                <div class="detail-value">@Model.Employer</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- اطلاعات زمانی و مالی -->
+    <div class="detail-section">
+        <h3 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            اطلاعات زمانی و مالی
+        </h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-play-circle"></i>
+                    تاریخ شروع
+                </span>
+                <div class="detail-value">@Model.StartDate?</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-flag-checkered"></i>
+                    تاریخ پایان
+                </span>
+                <div class="detail-value">@Model.EndDate?</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-clock"></i>
+                    مدت قرارداد
+                </span>
+                <div class="detail-value">@Model.ContractPeriod روز</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-money-bill-wave"></i>
+                    مبلغ قرارداد
+                </span>
+                <div class="detail-value">@Model.Amount ریال</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- اطلاعات تماس -->
+    <div class="detail-section">
+        <h3 class="section-title">
+            <i class="fas fa-address-card"></i>
+            اطلاعات تماس
+        </h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-user-shield"></i>
+                    ناظر اجرایی
+                </span>
+                <div class="detail-value">@Model.ExecutiveSupervisor</div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-mobile-alt"></i>
+                    موبایل ناظر
+                </span>
+                <div class="detail-value">@Model.ExecutiveSupervisorMobile</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- فایل‌های پیوست -->
+    <div class="detail-section">
+        <h3 class="section-title">
+            <i class="fas fa-paperclip"></i>
+            فایل‌های پیوست
+        </h3>
+
+        @if (!string.IsNullOrEmpty(Model.ContractFile))
+        {
+            <div class="highlight-box">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">فایل اصلی قرارداد</h6>
+                        <small class="text-muted">سند رسمی قرارداد</small>
+                    </div>
+                    <a href="~/uploads/oldcontracts/@Model.ContractFile" class="file-badge" target="_blank">
+                        <i class="fas fa-download"></i>
+                        دانلود فایل
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-file-excel"></i>
+                <p>فایلی برای این قرارداد بارگذاری نشده است</p>
+            </div>
+        }
+    </div>
+
+    <!-- الحاقیه‌ها -->
+    <div class="detail-section">
+        <h3 class="section-title">
+            <i class="fas fa-file-signature"></i>
+            الحاقیه‌ها و متمم‌ها
+            <span class="badge bg-primary ms-2">@(Model.Supplements?.Count ?? 0)</span>
+        </h3>
+
+        @if (Model.Supplements?.Any() == true)
+        {
+            <div class="timeline">
+                @foreach (var supplement in Model.Supplements)
+                {
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="supplement-card">
+                            <div class="supplement-header">
+                                <div class="flex-grow-1">
+                                    <h5 class="supplement-title">@supplement.SupplementTitle</h5>
+                                    <p class="text-muted mb-2">@supplement.SupplementSubject</p>
+                                    <div class="d-flex gap-3 flex-wrap">
+                                        <span class="supplement-number">شماره: @supplement.SupplementNumber</span>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            @supplement.StartDate? - @supplement.EndDate?
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="fas fa-coins me-1"></i>
+                                            @supplement.SupplementCost ریال
+                                        </small>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(supplement.SupplementFile))
+                                {
+                                    <a href="~/uploads/oldcontracts/@supplement.SupplementFile" class="file-badge" target="_blank">
+                                        <i class="fas fa-download"></i>
+                                        دانلود
+                                    </a>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(supplement.Description))
+                            {
+                                <div class="mt-2">
+                                    <small class="text-muted">توضیحات:</small>
+                                    <p class="mb-0">@supplement.Description</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-file-contract"></i>
+                <p>هیچ الحاقیه‌ای برای این قرارداد ثبت نشده است</p>
+                <a href="@Url.Action("Create", "Supplements", new { contractId = Model.Id })" class="btn btn-modern-primary mt-2">
+                    <i class="fas fa-plus me-2"></i>
+                    افزودن الحاقیه جدید
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- دکمه‌های اقدام -->
+    <div class="detail-section">
+        <div class="action-buttons">
+            <a asp-action="OldContracts" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-right me-2"></i>
+                بازگشت به لیست
+            </a>
+            <a href="@Url.Action("Create", "Supplements", new { contractId = Model.Id })" class="btn-modern btn-modern-primary">
+                <i class="fas fa-plus me-2"></i>
+                افزودن الحاقیه جدید
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- اسکریپت‌های تعاملی -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // افزودن انیمیشن به کارت‌ها
+        const cards = document.querySelectorAll('.supplement-card');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+
+        // مدیریت نمایش توضیحات
+        const detailValues = document.querySelectorAll('.detail-value');
+        detailValues.forEach(value => {
+            if (value.textContent.trim() === '') {
+                value.innerHTML = '<span class="text-muted">---</span>';
+            }
+        });
+    });
+</script>

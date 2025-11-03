@@ -1,0 +1,109 @@
+﻿@* _ContractsTablePartial.cshtml *@
+@model List<DataAccess.ViewModels.CombinedContractViewModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center">
+        هیچ قراردادی یافت نشد
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th class="sortable" data-sort="SourceType">نوع</th>
+                    <th class="sortable" data-sort="ContractNumber">شماره قرارداد</th>
+                    <th class="sortable" data-sort="Title">عنوان</th>
+                    <th>طرف اول</th>
+                    <th>تاریخ شروع</th>
+                    <th>تاریخ پایان</th>
+                    <th class="sortable" data-sort="Amount">مبلغ</th>
+                    <th class="sortable" data-sort="Status">وضعیت</th>
+                    <th>الحاقیه</th>
+                    <th>دپارتمان</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contract in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (contract.SourceType == "New")
+                            {
+                                <span class="badge bg-success">جدید</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">قدیمی</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="font-monospace">@contract.ContractNumber</span>
+                        </td>
+                        <td>
+                            <a href="@contract.DetailsUrl" class="text-decoration-none fw-bold">
+                                @contract.Title
+                            </a>
+                        </td>
+                        <td>@(contract.Party1 ?? "-")</td>
+                        <td>
+                            <span class="text-nowrap">@(contract.StartDate ?? "-")</span>
+                        </td>
+                        <td>
+                            <span class="text-nowrap">@(contract.EndDate ?? "-")</span>
+                        </td>
+                        <td>
+                            <span class="font-monospace">
+                                @if (contract.SourceType == "New")
+                                {
+                                    @contract.Amount?.ToString("N0") <span>ریال</span>
+                                }
+                                else
+                                {
+                                    @contract.AmountString
+                                }
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge @(contract.Status == "فعال" ? "bg-success" : "bg-warning")">
+                                @contract.Status
+                            </span>
+                        </td>
+                        <td>
+                            @if (contract.HasSupplements)
+                            {
+                                <span class="badge bg-info" title="@contract.SupplementsCount الحاقیه">
+                                    <i class="fas fa-paperclip"></i> @contract.SupplementsCount
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted"><i class="fas fa-times"></i></span>
+                            }
+                        </td>
+                        <td>@(contract.DepartmentName ?? "-")</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="@contract.DetailsUrl" class="btn btn-outline-primary" title="جزئیات">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                @if (contract.SourceType == "New")
+                                {
+                                    <a asp-action="Edit" asp-route-id="@contract.Id" class="btn btn-outline-warning" title="ویرایش">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@contract.Id" class="btn btn-outline-danger" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

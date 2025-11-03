@@ -1,0 +1,445 @@
+﻿@model DataAccess.ViewModels.ContractViewModel
+@{
+    ViewData["Title"] = "جستجوی قرارداد بر اساس شماره";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-search me-2"></i>جستجوی قرارداد بر اساس شماره
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- جستجو -->
+                <div class="row mb-4">
+                    <div class="col-md-8 mx-auto">
+                        <div class="search-container position-relative">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-file-contract text-muted"></i>
+                                </span>
+                                <input type="text"
+                                       id="contractNumberInput"
+                                       class="form-control border-start-0"
+                                       placeholder="شماره قرارداد را وارد کنید..."
+                                       autocomplete="off"
+                                       value="@Model.ContractNumber">
+                                <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+
+                            <!-- نتایج جستجو -->
+                            <div id="searchResults" class="search-results-container"></div>
+                        </div>
+
+                        <div class="form-text text-muted mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            با وارد کردن هر کاراکتر، جستجو به صورت خودکار انجام می‌شود
+                        </div>
+                    </div>
+                </div>
+
+                <!-- لودینگ -->
+                <div id="loading" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">در حال جستجو...</span>
+                    </div>
+                    <p class="mt-2 text-muted">در حال جستجو...</p>
+                </div>
+
+                <!-- نتایج -->
+                <div id="resultsContainer">
+                    @if (Model.Results.Any())
+                    {
+                        <partial name="_SearchResultsPartial" model="Model.Results" />
+                    }
+                    else if (!string.IsNullOrEmpty(Model.ContractNumber))
+                    {
+                        <div class="alert alert-warning text-center">
+                            <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                            <h5>هیچ قراردادی یافت نشد</h5>
+                            <p class="text-muted">هیچ قراردادی با شماره "@Model.ContractNumber" یافت نشد.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-search fa-3x mb-3 opacity-25"></i>
+                            <h5>شماره قرارداد را وارد کنید</h5>
+                            <p>برای مشاهده نتایج جستجو، شماره قرارداد را در فیلد بالا وارد نمایید</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <style>
+        .search-container {
+            position: relative;
+        }
+
+        .search-results-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 0.375rem 0.375rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f8f9fa;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            .search-result-item:hover {
+                background-color: #f8f9fa;
+            }
+
+            .search-result-item:last-child {
+                border-bottom: none;
+            }
+
+            .search-result-item.active {
+                background-color: #e3f2fd;
+            }
+
+        .result-main {
+            flex: 1;
+        }
+
+        .result-number {
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            color: #2c3e50;
+        }
+
+        .result-title {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 2px;
+        }
+
+        .result-badges {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        .badge-sm {
+            font-size: 0.7em;
+            padding: 3px 6px;
+        }
+
+        .contract-card {
+            border: 1px solid #e3e6f0;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+            .contract-card:hover {
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                border-color: #b7d4f0;
+            }
+
+        .contract-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+
+        .contract-body {
+            padding: 1.25rem;
+        }
+
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .input-group-text {
+            border-radius: 0.375rem 0 0 0.375rem !important;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 0.375rem 0.375rem 0 !important;
+        }
+    </style>
+
+
+@section Scripts {
+    <script>
+        let searchTimeout;
+        let currentSearchTerm = '';
+        let selectedIndex = -1;
+        let searchResults = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('contractNumberInput');
+            const searchResultsContainer = document.getElementById('searchResults');
+            const clearButton = document.getElementById('clearSearch');
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            // جستجوی لحظه‌ای
+            searchInput.addEventListener('input', function(e) {
+                currentSearchTerm = this.value.trim();
+                selectedIndex = -1;
+
+                clearTimeout(searchTimeout);
+
+                if (currentSearchTerm.length === 0) {
+                    hideSearchResults();
+                    showInitialState();
+                    return;
+                }
+
+                if (currentSearchTerm.length >= 1) {
+                    searchTimeout = setTimeout(() => {
+                        performSearch(currentSearchTerm);
+                    }, 300);
+                }
+            });
+
+            // مدیریت کلیدهای کیبورد
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    navigateResults(1);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    navigateResults(-1);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (selectedIndex >= 0 && searchResults[selectedIndex]) {
+                        selectResult(searchResults[selectedIndex]);
+                    } else if (currentSearchTerm.length > 0) {
+                        performFullSearch(currentSearchTerm);
+                    }
+                } else if (e.key === 'Escape') {
+                    hideSearchResults();
+                }
+            });
+
+            // پاک کردن جستجو
+            clearButton.addEventListener('click', function() {
+                searchInput.value = '';
+                searchInput.focus();
+                hideSearchResults();
+                showInitialState();
+            });
+
+            // کلیک خارج از نتایج
+            document.addEventListener('click', function(e) {
+                if (!searchResultsContainer.contains(e.target) && e.target !== searchInput) {
+                    hideSearchResults();
+                }
+            });
+
+            // فوکوس روی اینپوت
+            searchInput.focus();
+        });
+
+        function performSearch(searchTerm) {
+            showLoading();
+
+            fetch('@Url.Action("SearchContractsAjax")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                body: JSON.stringify({ contractNumber: searchTerm })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    searchResults = data.data;
+                    displaySearchResults(searchResults, searchTerm);
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(error => {
+                showError('خطا در ارتباط با سرور');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        }
+
+        function performFullSearch(searchTerm) {
+            // ارسال فرم برای جستجوی کامل
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("SearchByNumber")';
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '__RequestVerificationToken';
+            tokenInput.value = token;
+            form.appendChild(tokenInput);
+
+            const searchInput = document.createElement('input');
+            searchInput.type = 'hidden';
+            searchInput.name = 'ContractNumber';
+            searchInput.value = searchTerm;
+            form.appendChild(searchInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function displaySearchResults(results, searchTerm) {
+            const container = document.getElementById('searchResults');
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="search-result-item">
+                        <div class="text-muted">هیچ نتیجه‌ای یافت نشد</div>
+                    </div>
+                `;
+                container.style.display = 'block';
+                return;
+            }
+
+            let html = '';
+            results.forEach((result, index) => {
+                const highlightedNumber = highlightText(result.contractNumber, searchTerm);
+                const highlightedTitle = highlightText(result.title, searchTerm);
+
+                html += `
+                    <div class="search-result-item ${index === selectedIndex ? 'active' : ''}"
+                         data-index="${index}"
+                         onclick="selectResult(searchResults[${index}])"
+                         onmouseenter="setSelectedIndex(${index})">
+                        <div class="result-main">
+                            <div class="result-number">${highlightedNumber}</div>
+                            <div class="result-title">${highlightedTitle}</div>
+                        </div>
+                        <div class="result-badges">
+                            <span class="badge ${result.badgeClass} badge-sm">
+                                ${result.sourceType === 'New' ? 'جدید' : 'قدیمی'}
+                            </span>
+                            ${result.hasSupplements ?
+                                `<span class="badge bg-info badge-sm" title="${result.supplementsCount} الحاقیه">
+                                    <i class="fas fa-paperclip"></i> ${result.supplementsCount}
+                                </span>` : ''
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.style.display = 'block';
+        }
+
+        function highlightText(text, searchTerm) {
+            if (!text || !searchTerm) return text;
+
+            const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function navigateResults(direction) {
+            if (searchResults.length === 0) return;
+
+            selectedIndex += direction;
+
+            if (selectedIndex < 0) {
+                selectedIndex = searchResults.length - 1;
+            } else if (selectedIndex >= searchResults.length) {
+                selectedIndex = 0;
+            }
+
+            updateSelectedResult();
+        }
+
+        function setSelectedIndex(index) {
+            selectedIndex = index;
+            updateSelectedResult();
+        }
+
+        function updateSelectedResult() {
+            const items = document.querySelectorAll('.search-result-item');
+            items.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.classList.add('active');
+                    item.scrollIntoView({ block: 'nearest' });
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function selectResult(result) {
+            window.location.href = result.detailsUrl;
+        }
+
+        function hideSearchResults() {
+            const container = document.getElementById('searchResults');
+            container.style.display = 'none';
+            selectedIndex = -1;
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('d-none');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.add('d-none');
+        }
+
+        function showInitialState() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = `
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-search fa-3x mb-3 opacity-25"></i>
+                    <h5>شماره قرارداد را وارد کنید</h5>
+                    <p>برای مشاهده نتایج جستجو، شماره قرارداد را در فیلد بالا وارد نمایید</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            const container = document.getElementById('searchResults');
+            container.innerHTML = `
+                <div class="search-result-item">
+                    <div class="text-danger">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        ${message}
+                    </div>
+                </div>
+            `;
+            container.style.display = 'block';
+        }
+    </script>
+}

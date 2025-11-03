@@ -1,0 +1,70 @@
+﻿@* _SearchResultsPartial.cshtml *@
+@model List<DataAccess.ViewModels.ContractSearchResult>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var contract in Model)
+        {
+            <div class="col-md-6 mb-3">
+                <div class="contract-card">
+                    <div class="contract-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">
+                                    <i class="fas fa-file-contract me-2"></i>
+                                    @contract.ContractNumber
+                                </h6>
+                                <small>@contract.Title</small>
+                            </div>
+                            <div>
+                                <span class="badge @(contract.SourceType == "New" ? "bg-success" : "bg-secondary")">
+                                    @(contract.SourceType == "New" ? "جدید" : "قدیمی")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contract-body">
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <strong>طرف اول:</strong> @(contract.Party1 ?? "-")
+                            </div>
+                            <div class="col-6 mb-2">
+                                <strong>تاریخ شروع:</strong>
+                                <span class="text-nowrap">@(contract.StartDate ?? "-")</span>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <strong>تاریخ پایان:</strong>
+                                <span class="text-nowrap">@(contract.EndDate ?? "-")</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>وضعیت:</strong>
+                                <span class="badge @(contract.Status == "فعال" ? "bg-success" : "bg-warning")">
+                                    @contract.Status
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <strong>الحاقیه:</strong>
+                                @if (contract.HasSupplements)
+                                {
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-paperclip"></i> @contract.SupplementsCount
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">ندارد</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="mt-3 text-end">
+                            <a href="@contract.DetailsUrl" class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>مشاهده جزئیات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,51 @@
+﻿@using DataAccess.ViewModels
+@model LoginViewModel
+@{
+    ViewData["Title"] = "ورود به سیستم";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        @* <img src="/Asset/OmidInvest-logo.png" alt="oib_logo.png" width="85"/> *@
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="text-center mb-0">@ViewData["Title"]</h4>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Login" method="post">
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="PersonnelId" class="form-label">کد پرسنلی:</label>
+                        <input asp-for="PersonnelId" class="form-control" />
+                        <span asp-validation-for="PersonnelId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password" class="form-label">رمزعبور:</label>
+                        <input asp-for="Password" type="password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group form-check mb-3">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label">مرا بخاطر بسپار</label>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <button type="submit" class="btn btn-primary w-100">ورود</button>
+                    </div>
+
+                    <div class="text-center">
+                        <a asp-action="ForgotPassword">رمز عبور خود را فراموش کرده‌اید؟</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

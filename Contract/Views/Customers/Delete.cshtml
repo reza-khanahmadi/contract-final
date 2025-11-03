@@ -1,0 +1,82 @@
+﻿@model DataAccess.Models.Customers
+
+@{
+    ViewData["Title"] = "حذف مشتری";
+}
+
+<link rel="stylesheet" href="~/css/customers.css" />
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center">حذف مشتری</h1>
+        <p class="text-center">آیا از حذف این مشتری اطمینان دارید؟</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">تأیید حذف مشتری</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-exclamation-triangle"></i> هشدار!</h5>
+                        <p class="mb-0">این عمل غیرقابل برگشت است. آیا از حذف مشتری زیر اطمینان دارید؟</p>
+                    </div>
+
+                    <div class="customer-info p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <div class="detail-label">نام شرکت / نام و نام خانوادگی</div>
+                                    <div class="detail-value">@Model.Name</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">شناسه ملی / کدملی</div>
+                                    <div class="detail-value">@Model.ShenaseCodeMelli</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">تلفن</div>
+                                    <div class="detail-value">@Model.Tel</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="detail-item">
+                                    <div class="detail-label">ایمیل</div>
+                                    <div class="detail-value">@Model.Email</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">شهر</div>
+                                    <div class="detail-value">@Model.City</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">تاریخ ثبت</div>
+                                    <div class="detail-value">@Model.CreateAt</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Delete" class="mt-4">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary btn-custom">
+                                <i class="fas fa-arrow-right"></i> بازگشت به لیست
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-custom">
+                                <i class="fas fa-trash-alt"></i> تأیید حذف
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

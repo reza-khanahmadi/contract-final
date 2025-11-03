@@ -1,0 +1,283 @@
+﻿@using DataAccess.ViewModels
+@model PagedResult<CombinedContractViewModel>
+
+@{
+    ViewData["Title"] = "همه قراردادها";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <h1 class="display-6 text-primary">
+                <i class="bi bi-grid-3x3-gap me-2"></i>
+                @ViewData["Title"]
+            </h1>
+            <a href="/Contracts/Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                ایجاد قرارداد جدید
+            </a>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">خانه</a></li>
+                <li class="breadcrumb-item active">همه قراردادها</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card bg-primary rounded-3">
+            <i class="bi bi-file-text"></i>
+            <h3 class="mb-0" id="totalContracts">@Model.TotalCount</h3>
+            <p class="mb-0">کل قراردادها</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card bg-success rounded-3">
+            <i class="bi bi-file-earmark-plus"></i>
+            <h3 class="mb-0" id="newContracts">@Model.Items.Count(c => c.SourceType == "New")</h3>
+            <p class="mb-0">قراردادهای جدید</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card bg-secondary rounded-3">
+            <i class="bi bi-archive"></i>
+            <h3 class="mb-0" id="oldContracts">@Model.Items.Count(c => c.SourceType == "Old")</h3>
+            <p class="mb-0">قراردادهای قدیمی</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card bg-warning rounded-3">
+            <i class="bi bi-clock-history"></i>
+            <h3 class="mb-0" id="activeContracts">@Model.Items.Count(c => c.Status == "فعال")</h3>
+            <p class="mb-0">قراردادهای فعال</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-funnel me-2"></i>
+            فیلتر و جستجو
+        </h5>
+    </div>
+    <div class="card-body">
+        <form id="searchForm" method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="search" class="form-control" placeholder="جستجو در عنوان، شماره قرارداد، طرف اول..." 
+                       value="@ViewData["CurrentSearch"]">
+            </div>
+            <div class="col-md-3">
+                <select name="sortBy" class="form-select">
+                    <option value="CreatedAt" selected="@(ViewData["SortBy"]?.ToString() == "CreatedAt")">تاریخ ایجاد</option>
+                    <option value="Title" selected="@(ViewData["SortBy"]?.ToString() == "Title")">عنوان</option>
+                    <option value="ContractNumber" selected="@(ViewData["SortBy"]?.ToString() == "ContractNumber")">شماره قرارداد</option>
+                    <option value="StartDate" selected="@(ViewData["SortBy"]?.ToString() == "StartDate")">تاریخ شروع</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="sortDescending" class="form-select">
+                    <option value="true" selected="@(ViewData["SortDescending"]?.ToString() == "True")">نزولی</option>
+                    <option value="false" selected="@(ViewData["SortDescending"]?.ToString() == "False")">صعودی</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-2"></i>
+                    اعمال فیلتر
+                </button>
+                <a href="/Contracts/CombinedIndex" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    بازنشانی
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Contracts Table -->
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">لیست قراردادها</h5>
+        <span class="badge bg-primary">@Model.TotalCount مورد</span>
+    </div>
+    <div class="card-body">
+        @if (Model.Items.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>نوع</th>
+                            <th>شماره قرارداد</th>
+                            <th>عنوان</th>
+                            <th>طرف اول</th>
+                            <th>تاریخ شروع</th>
+                            <th>تاریخ پایان</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var contract in Model.Items)
+                        {
+                            <tr class="contract-card">
+                                <td>
+                                    <span class="badge @(contract.SourceType == "New" ? "bg-success" : "bg-secondary")">
+                                        @(contract.SourceType == "New" ? "جدید" : "قدیمی")
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong>@contract.ContractNumber</strong>
+                                    @if (contract.HasSupplements)
+                                    {
+                                        <span class="badge bg-info me-1" title="@contract.SupplementsCount الحاقیه">
+                                            <i class="bi bi-paperclip"></i> @contract.SupplementsCount
+                                        </span>
+                                    }
+                                </td>
+                                <td>@contract.Title</td>
+                                <td>@contract.Party1</td>
+                                <td>
+                                    <span class="text-muted">@contract.StartDate</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">@contract.EndDate</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-success">
+                                        @(contract.SourceType == "New" ? contract.Amount?.ToString("N0") + " ریال" : contract.AmountString)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(contract.Status == "فعال" ? "bg-success" : "bg-warning")">
+                                        @contract.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="@contract.DetailsUrl" class="btn btn-outline-primary" title="مشاهده جزئیات">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (contract.SourceType == "New")
+                                        {
+                                            <a href="/Contracts/Edit/@contract.Id" class="btn btn-outline-warning" title="ویرایش">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="/Contracts/Delete/@contract.Id" class="btn btn-outline-danger" title="حذف">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    @if (Model.HasPrevious)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("CombinedIndex", new { 
+                                search = ViewData["CurrentSearch"],
+                                page = Model.PageNumber - 1,
+                                pageSize = Model.PageSize,
+                                sortBy = ViewData["SortBy"],
+                                sortDescending = ViewData["SortDescending"]
+                            })">قبلی</a>
+                        </li>
+                    }
+                    
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("CombinedIndex", new { 
+                                search = ViewData["CurrentSearch"],
+                                page = i,
+                                pageSize = Model.PageSize,
+                                sortBy = ViewData["SortBy"],
+                                sortDescending = ViewData["SortDescending"]
+                            })">@i</a>
+                        </li>
+                    }
+                    
+                    @if (Model.HasNext)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("CombinedIndex", new { 
+                                search = ViewData["CurrentSearch"],
+                                page = Model.PageNumber + 1,
+                                pageSize = Model.PageSize,
+                                sortBy = ViewData["SortBy"],
+                                sortDescending = ViewData["SortDescending"]
+                            })">بعدی</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">هیچ قراردادی یافت نشد</h4>
+                <p class="text-muted">می‌توانید یک قرارداد جدید ایجاد کنید</p>
+                <a href="/Contracts/Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    ایجاد قرارداد جدید
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX Search
+        $(document).ready(function() {
+            $('#searchForm input[name="search"]').on('input', function() {
+                const searchTerm = $(this).val();
+                if (searchTerm.length >= 2 || searchTerm.length === 0) {
+                    performSearch();
+                }
+            });
+
+            function performSearch() {
+                const formData = $('#searchForm').serialize();
+                $.ajax({
+                    url: '@Url.Action("SearchCombinedContracts")',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            updateTable(response);
+                            updateStatistics(response);
+                        }
+                    }
+                });
+            }
+
+            function updateTable(response) {
+                // Update table content with new data
+                console.log('Table updated with new data', response);
+            }
+
+            function updateStatistics(response) {
+                // Update statistics cards
+                $('#totalContracts').text(response.pagination.totalCount);
+                $('#newContracts').text(response.data.filter(c => c.sourceType === 'New').length);
+                $('#oldContracts').text(response.data.filter(c => c.sourceType === 'Old').length);
+            }
+        });
+    </script>
+}

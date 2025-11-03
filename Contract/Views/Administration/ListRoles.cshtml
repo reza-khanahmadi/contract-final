@@ -1,0 +1,87 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<IdentityRole>
+
+@{
+    ViewData["Title"] = "مدیریت نقش‌ها";
+}
+
+<div class="card shadow-lg">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="fas fa-user-tag me-2"></i>
+            @ViewData["Title"]
+        </h4>
+        <a asp-action="CreateRole" class="btn btn-light btn-sm">
+            <i class="fas fa-plus me-1"></i>
+            نقش جدید
+        </a>
+    </div>
+
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="row">
+                @foreach (var role in Model)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card role-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <h5 class="card-title text-primary">@role.Name</h5>
+                                    <span class="badge bg-info">ID: @role.Id.Substring(0, 8)...</span>
+                                </div>
+
+                                <div class="role-actions mt-3">
+                                    <a asp-action="EditRole" asp-route-id="@role.Id" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-edit me-1"></i>
+                                        ویرایش
+                                    </a>
+                                    <a asp-action="EditUsersInRole" asp-route-roleId="@role.Id" class="btn btn-outline-info btn-sm">
+                                        <i class="fas fa-users me-1"></i>
+                                        کاربران
+                                    </a>
+                                    <form asp-action="DeleteRole" asp-route-id="@role.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('آیا از حذف نقش @role.Name اطمینان دارید؟')">
+                                            <i class="fas fa-trash me-1"></i>
+                                            حذف
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-tags text-muted fa-4x mb-3"></i>
+                <h5 class="text-muted">هیچ نقشی ایجاد نشده است</h5>
+                <p class="text-muted">برای ایجاد نقش جدید روی دکمه زیر کلیک کنید</p>
+                <a asp-action="CreateRole" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus me-1"></i>
+                    ایجاد نقش جدید
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .role-card {
+        transition: transform 0.2s;
+        border: 1px solid #e9ecef;
+    }
+
+        .role-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+    .role-actions .btn {
+        margin-left: 0.25rem;
+        margin-bottom: 0.25rem;
+    }
+</style>

@@ -1,0 +1,112 @@
+﻿@* _ExactSearchResultPartial.cshtml *@
+@model DataAccess.ViewModels.ContractSearchResult
+
+<div class="contract-card">
+    <div class="contract-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 class="mb-1">
+                    <i class="fas fa-file-contract me-2"></i>
+                    @Model.ContractNumber
+                </h4>
+                <h5 class="mb-0">@Model.Title</h5>
+            </div>
+            <div class="col-md-4 text-end">
+                <span class="badge @(Model.SourceType == "New" ? "bg-success" : "bg-secondary") contract-badge">
+                    @(Model.SourceType == "New" ? "قرارداد جدید" : "قرارداد قدیمی")
+                </span>
+                <span class="badge @(Model.Status == "فعال" ? "bg-success" : "bg-warning") contract-badge">
+                    @Model.Status
+                </span>
+                @if (Model.HasSupplements)
+                {
+                    <span class="badge bg-info contract-badge" title="@Model.SupplementsCount الحاقیه">
+                        <i class="fas fa-paperclip"></i> @Model.SupplementsCount الحاقیه
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="contract-body p-4">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-item d-flex">
+                    <span class="info-label">طرف اول:</span>
+                    <span class="info-value flex-fill">@(Model.Party1 ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">مشتری:</span>
+                    <span class="info-value flex-fill">@(Model.CustomerName ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">دپارتمان:</span>
+                    <span class="info-value flex-fill">@(Model.DepartmentName ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">نوع قرارداد:</span>
+                    <span class="info-value flex-fill">@(Model.ContractType ?? "-")</span>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="info-item d-flex">
+                    <span class="info-label">تاریخ شروع:</span>
+                    <span class="info-value flex-fill">@(Model.StartDate ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">تاریخ پایان:</span>
+                    <span class="info-value flex-fill">@(Model.EndDate ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">تاریخ قرارداد:</span>
+                    <span class="info-value flex-fill">@(Model.ContractDate ?? "-")</span>
+                </div>
+                <div class="info-item d-flex">
+                    <span class="info-label">مبلغ:</span>
+                    <span class="info-value flex-fill">
+                        @if (Model.SourceType == "New")
+                        {
+                            @Model.Amount?.ToString("N0") <span>ریال</span>
+                        }
+                        else
+                        {
+                            @Model.AmountString
+                        }
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="info-item">
+                        <span class="info-label d-block mb-2">توضیحات:</span>
+                        <span class="info-value">@Model.Description</span>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="action-buttons d-flex gap-2 justify-content-end">
+                    <a href="@Model.DetailsUrl" class="btn btn-primary">
+                        <i class="fas fa-eye me-1"></i>مشاهده جزئیات کامل
+                    </a>
+                    @if (Model.SourceType == "New")
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i>ویرایش قرارداد
+                        </a>
+                    }
+                    <button type="button" class="btn btn-outline-secondary" onclick="clearSearch()">
+                        <i class="fas fa-times me-1"></i>جستجوی جدید
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,257 @@
+﻿@model DataAccess.Models.Customers
+
+@{
+    ViewData["Title"] = "ثبت مشتری جدید";
+}
+
+<link rel="stylesheet" href="~/css/customers.css" />
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center">ثبت مشتری جدید</h1>
+        <p class="text-center">فرم ثبت اطلاعات مشتری جدید در سیستم</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="form-container">
+                <form asp-action="Create" class="row g-3" id="customerForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="CompanyType" class="form-label">نوع شرکت</label>
+                            <select asp-for="CompanyType" class="form-control">
+                                <option value="">انتخاب کنید</option>
+                                <option value="سهامی خاص">سهامی خاص</option>
+                                <option value="مسئولیت محدود">مسئولیت محدود</option>
+                                <option value="تضامنی">تضامنی</option>
+                                <option value="تعاونی">تعاونی</option>
+                                <option value="شخص حقیقی">شخص حقیقی</option>
+                            </select>
+                            <span asp-validation-for="CompanyType" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Name" class="form-label">نام شرکت / نام و نام خانوادگی *</label>
+                            <input asp-for="Name" class="form-control" placeholder="نام کامل را وارد کنید" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="ShenaseCodeMelli" class="form-label">شناسه ملی / کدملی *</label>
+                            <input asp-for="ShenaseCodeMelli" class="form-control" placeholder="شناسه ملی یا کدملی را وارد کنید" />
+                            <span asp-validation-for="ShenaseCodeMelli" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="EghtesadiNO" class="form-label">کداقتصادی</label>
+                            <input asp-for="EghtesadiNO" class="form-control" placeholder="کد اقتصادی را وارد کنید" />
+                            <span asp-validation-for="EghtesadiNO" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="SabtShenasnamehNO" class="form-label">شماره ثبت / شماره شناسنامه</label>
+                            <input asp-for="SabtShenasnamehNO" class="form-control" placeholder="شماره ثبت یا شناسنامه را وارد کنید" />
+                            <span asp-validation-for="SabtShenasnamehNO" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Tel" class="form-label">تلفن *</label>
+                            <input asp-for="Tel" class="form-control" placeholder="شماره تلفن را وارد کنید" />
+                            <span asp-validation-for="Tel" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Email" class="form-label">ایمیل</label>
+                            <input asp-for="Email" class="form-control" placeholder="آدرس ایمیل را وارد کنید" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="PostNo" class="form-label">کدپستی</label>
+                            <input asp-for="PostNo" class="form-control" placeholder="کد پستی را وارد کنید" />
+                            <span asp-validation-for="PostNo" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Website" class="form-label">وب‌سایت</label>
+                            <input asp-for="Website" class="form-control" placeholder="آدرس وب‌سایت را وارد کنید" />
+                            <span asp-validation-for="Website" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="City" class="form-label">شهر</label>
+                            <input asp-for="City" class="form-control" placeholder="نام شهر را وارد کنید" />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-group">
+                            <label asp-for="Address" class="form-label">آدرس</label>
+                            <textarea asp-for="Address" class="form-control" rows="3" placeholder="آدرس کامل را وارد کنید"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="KargahiNo" class="form-label">کدکارگاهی</label>
+                            <input asp-for="KargahiNo" class="form-control" placeholder="کد کارگاهی را وارد کنید" />
+                            <span asp-validation-for="KargahiNo" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="TaminNo" class="form-label">شماره تأمین اجتماعی</label>
+                            <input asp-for="TaminNo" class="form-control" placeholder="شماره تأمین اجتماعی را وارد کنید" />
+                            <span asp-validation-for="TaminNo" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="file-upload-label">روزنامه رسمی</label>
+                            <div class="file-upload-container">
+                                <input asp-for="OfficialNewspaperFile" type="file" class="d-none" id="officialNewspaperFile">
+                                <label for="officialNewspaperFile" class="mb-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted"></i>
+                                </label>
+                                <p class="text-muted mb-1">فایل روزنامه رسمی را اینجا رها کنید یا برای انتخاب کلیک کنید</p>
+                                <small class="text-muted">فرمت‌های مجاز: PDF, JPG, PNG (حداکثر 5MB)</small>
+                            </div>
+                            <span asp-validation-for="OfficialNewspaperFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="file-upload-label">تصویر کارت ملی</label>
+                            <div class="file-upload-container">
+                                <input asp-for="CartMelliFile" type="file" class="d-none" id="cartMelliFile">
+                                <label for="cartMelliFile" class="mb-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted"></i>
+                                </label>
+                                <p class="text-muted mb-1">تصویر کارت ملی را اینجا رها کنید یا برای انتخاب کلیک کنید</p>
+                                <small class="text-muted">فرمت‌های مجاز: JPG, PNG (حداکثر 5MB)</small>
+                            </div>
+                            <span asp-validation-for="CartMelliFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="file-upload-label">تصویر شناسنامه</label>
+                            <div class="file-upload-container">
+                                <input asp-for="ShenasnamehFile" type="file" class="d-none" id="shenasnamehFile">
+                                <label for="shenasnamehFile" class="mb-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted"></i>
+                                </label>
+                                <p class="text-muted mb-1">تصویر شناسنامه را اینجا رها کنید یا برای انتخاب کلیک کنید</p>
+                                <small class="text-muted">فرمت‌های مجاز: JPG, PNG (حداکثر 5MB)</small>
+                            </div>
+                            <span asp-validation-for="ShenasnamehFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="file-upload-label">سایر مدارک</label>
+                            <div class="file-upload-container">
+                                <input asp-for="OtherFile" type="file" class="d-none" id="otherFile">
+                                <label for="otherFile" class="mb-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted"></i>
+                                </label>
+                                <p class="text-muted mb-1">سایر مدارک را اینجا رها کنید یا برای انتخاب کلیک کنید</p>
+                                <small class="text-muted">فرمت‌های مجاز: PDF, JPG, PNG (حداکثر 5MB)</small>
+                            </div>
+                            <span asp-validation-for="OtherFile" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary btn-custom">
+                                <i class="fas fa-arrow-right"></i> بازگشت به لیست
+                            </a>
+                            <button type="submit" class="btn btn-success btn-custom">
+                                <i class="fas fa-save"></i> ثبت اطلاعات مشتری
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // مدیریت آپلود فایل
+        document.querySelectorAll('.file-upload-container').forEach(container => {
+            const input = container.querySelector('input[type="file"]');
+            const label = container.querySelector('label[for]');
+
+            container.addEventListener('click', () => {
+                input.click();
+            });
+
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                container.style.borderColor = 'var(--primary-color)';
+                container.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+            });
+
+            container.addEventListener('dragleave', () => {
+                container.style.borderColor = '#ddd';
+                container.style.backgroundColor = '';
+            });
+
+            container.addEventListener('drop', (e) => {
+                e.preventDefault();
+                container.style.borderColor = '#ddd';
+                container.style.backgroundColor = '';
+
+                if (e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    // نمایش نام فایل انتخاب شده
+                    const fileName = e.dataTransfer.files[0].name;
+                    container.querySelector('p').textContent = `فایل انتخاب شده: ${fileName}`;
+                }
+            });
+
+            input.addEventListener('change', () => {
+                if (input.files.length) {
+                    const fileName = input.files[0].name;
+                    container.querySelector('p').textContent = `فایل انتخاب شده: ${fileName}`;
+                }
+            });
+        });
+    </script>
+}

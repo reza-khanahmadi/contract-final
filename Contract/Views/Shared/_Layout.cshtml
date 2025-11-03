@@ -1,0 +1,613 @@
+﻿@using DataAccess.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<AppUser> userManager;
+@inject SignInManager<AppUser> signInManager;
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - پرتال قراردادها</title>
+
+    <!-- فونت‌های فارسی -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/Contract.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/customers.css" asp-append-version="true" />
+
+    <!-- استایل‌های سفارشی برای Layout -->
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #00b09b;
+            --warning-color: #f5576c;
+            --light-bg: #f8f9ff;
+            --dark-text: #2c3e50;
+            --gray-text: #5a6c7d;
+            --border-radius: 12px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* نوار ناوبری مدرن */
+        .modern-navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: var(--shadow);
+            border: none;
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+            .navbar-brand:hover {
+                transform: translateY(-2px);
+            }
+
+            .navbar-brand img {
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                transition: var(--transition);
+            }
+
+            .navbar-brand:hover img {
+                transform: scale(1.05);
+            }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.6rem 1rem !important;
+            border-radius: var(--border-radius);
+            margin: 0 0.2rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+            .nav-link:hover {
+                color: white !important;
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateY(-2px);
+            }
+
+            .nav-link::before {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                right: 50%;
+                width: 0;
+                height: 2px;
+                background: white;
+                transition: var(--transition);
+                transform: translateX(50%);
+            }
+
+            .nav-link:hover::before {
+                width: 80%;
+            }
+
+        .dropdown-menu {
+            background: white;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 0.5rem;
+            margin-top: 0.5rem !important;
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            color: var(--dark-text);
+            transition: var(--transition);
+            margin: 0.2rem 0;
+        }
+
+            .dropdown-item:hover {
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+                color: white;
+                transform: translateX(-5px);
+            }
+
+        .dropdown-toggle::after {
+            margin-right: 0.5rem;
+        }
+
+        /* بخش کاربر */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .welcome-message {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+            .welcome-message .nav-link {
+                color: white !important;
+                font-weight: 600;
+                padding: 0 !important;
+                background: none !important;
+            }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white !important;
+            padding: 0.5rem 1.2rem !important;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+            .logout-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--success-color) 0%, #96c93d 100%);
+            color: white !important;
+            padding: 0.6rem 1.5rem !important;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+            .login-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+            }
+
+        /* محتوای اصلی */
+        .main-container {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .content-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            min-height: 70vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .content-wrapper::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            }
+
+        /* پیام‌های اطلاع‌رسانی */
+        .alert-modern {
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow);
+            border-right: 4px solid;
+            margin-bottom: 2rem;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border-right-color: var(--success-color);
+            color: #2e7d32;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border-right-color: var(--warning-color);
+            color: #c62828;
+        }
+
+        .btn-close {
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+            .btn-close:hover {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+
+        /* فوتر */
+        .modern-footer {
+            background: linear-gradient(135deg, var(--dark-text) 0%, #34495e 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-top: auto;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .footer-content {
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* انیمیشن‌ها */
+        @@keyframes fadeInUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @@keyframes slideInRight {
+            from
+
+        {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        /* ریسپانسیو */
+        @@media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+
+                .navbar-brand img {
+                    width: 40px;
+                    height: 32px;
+                }
+
+            .content-wrapper {
+                padding: 1.5rem;
+                margin: 0 1rem;
+            }
+
+            .user-section {
+                flex-direction: column;
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+
+            .welcome-message {
+                order: 2;
+            }
+
+            .logout-btn {
+                order: 1;
+            }
+        }
+
+        /* استایل برای منوی فعال */
+        .nav-item.active .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+            .nav-item.active .nav-link::before {
+                width: 80%;
+            }
+
+        /* افکت شناور برای کارت‌ها */
+        .floating-card {
+            transition: var(--transition);
+        }
+
+            .floating-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            }
+
+        /* پیش‌بارگذاری */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+            .preloader.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            0%
+
+        {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <!-- پیش‌بارگذاری -->
+    <div class="preloader" id="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark modern-navbar">
+            <div class="container-fluid">
+                <a class="navbar-brand fade-in-up" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="/Asset/OmidInvest-logo.png" width="55" height="45" alt="oib.logo" />
+                    پرتال قراردادها
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item slide-in-right" style="animation-delay: 0.1s">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-2"></i>
+                                صفحه اصلی
+                            </a>
+                        </li>
+                        <li class="nav-item slide-in-right" style="animation-delay: 0.2s">
+                            <a class="nav-link" asp-area="" asp-controller="Customers" asp-action="Index">
+                                <i class="fas fa-users me-2"></i>
+                                مشتریان
+                            </a>
+                        </li>
+                        <li class="nav-item slide-in-right" style="animation-delay: 0.3s">
+                            <a class="nav-link" asp-area="" asp-controller="Department" asp-action="Index">
+                                <i class="fas fa-building me-2"></i>
+                                واحدها
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown slide-in-right" style="animation-delay: 0.4s">
+                            <a class="nav-link dropdown-toggle" href="#" id="contractsDropdown"
+                               data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-file-contract me-2"></i>
+                                مدیریت قراردادها
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="contractsDropdown">
+                                <a asp-action="SeparateSearch" asp-controller="Contracts" class="dropdown-item">
+                                    <i class="fas fa-search me-2"></i>جستجو قرارداد‌ها
+                                </a>
+                                <a asp-action="Index" asp-controller="Contracts" class="dropdown-item">
+                                    <i class="fas fa-list me-2"></i>لیست قراردادها
+                                </a>
+                                <a asp-action="Index" asp-controller="Supplements" class="dropdown-item">
+                                    <i class="fas fa-file-signature me-2"></i>لیست الحاقیه‌ها
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a asp-action="Create" asp-controller="Contracts" class="dropdown-item">
+                                    <i class="fas fa-plus-circle me-2"></i>ثبت قرارداد جدید
+                                </a>
+                                <a asp-action="Create" asp-controller="Supplements" class="dropdown-item">
+                                    <i class="fas fa-plus me-2"></i>ثبت الحاقیه جدید
+                                </a>
+                            </div>
+                        </li>
+
+                        @if (signInManager.IsSignedIn(User) && User.IsInRole("SuperAdmin"))
+                        {
+                            <li class="nav-item dropdown slide-in-right" style="animation-delay: 0.5s">
+                                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown"
+                                   data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-cogs me-2"></i>
+                                    مدیریت
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="adminDropdown">
+                                    <a asp-action="ListUsers" asp-controller="Administration" class="dropdown-item">
+                                        <i class="fas fa-user-cog me-2"></i>مدیریت کاربران
+                                    </a>
+                                    <a asp-action="ListRoles" asp-controller="Administration" class="dropdown-item">
+                                        <i class="fas fa-user-shield me-2"></i>مدیریت نقش‌ها
+                                    </a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        @if (signInManager.IsSignedIn(User))
+                        {
+                            var user = await userManager.GetUserAsync(User);
+                            <li class="nav-item welcome-message slide-in-right" style="animation-delay: 0.6s">
+                                <span class="nav-link py-0">
+                                    <i class="fas fa-user-circle me-2"></i>
+                                    @user.FirstName @user.LastName
+                                </span>
+                            </li>
+
+                            <li class="nav-item slide-in-right" style="animation-delay: 0.7s">
+                                <form method="post" asp-action="logout" asp-controller="account">
+                                    <button type="submit" class="nav-link logout-btn">
+                                        <i class="fas fa-sign-out-alt me-2"></i>
+                                        خروج
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item slide-in-right" style="animation-delay: 0.6s">
+                                <a asp-action="login" asp-controller="account" class="nav-link login-btn">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    ورود کاربر
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container main-container">
+        <main role="main" class="pb-3">
+            <div class="content-wrapper floating-card">
+                @if (TempData["successMessage"] != null)
+                {
+                    <div class="alert alert-success alert-modern alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        @TempData["successMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["errorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-modern alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        @TempData["errorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <footer class="modern-footer">
+        <div class="container">
+            <div class="footer-content">
+                <i class="fas fa-copyright me-2"></i>
+                @DateTime.Now.Year - شرکت تأمین سرمایه امید(سهامی عام) - واحد فناوری اطلاعات
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/i18n/fa.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // مدیریت پیش‌بارگذاری
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('preloader').classList.add('hidden');
+            }, 1000);
+        });
+
+        // مدیریت منوی فعال
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUrl = window.location.href;
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            navLinks.forEach(link => {
+                if (link.href === currentUrl) {
+                    link.closest('.nav-item').classList.add('active');
+                }
+            });
+
+            // بستن خودکار آلرت‌ها پس از 5 ثانیه
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+        });
+
+        // افکت اسکرول نرم
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+    @Html.Partial("_LoaderPartial")
+</body>
+</html>

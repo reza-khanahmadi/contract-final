@@ -1,0 +1,224 @@
+﻿@model DataAccess.Models.Customers
+
+@{
+    ViewData["Title"] = "جزئیات مشتری";
+}
+
+<link rel="stylesheet" href="~/css/customers.css" />
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center">جزئیات مشتری</h1>
+        <p class="text-center">مشاهده کامل اطلاعات مشتری</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">اطلاعات مشتری</h5>
+                    <div>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i> ویرایش
+                        </a>
+                        <a asp-action="Index" class="btn btn-sm btn-light">
+                            <i class="fas fa-list"></i> لیست مشتریان
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            @if (Model.h_h == "حقیقی")
+                            {
+                                <div class="detail-item">
+                                    <div class="detail-label">نام و نام خانوادگی:</div>
+                                    <div class="detail-value">@Model.Name</div>
+                                </div>
+                               
+
+                                
+
+                                <div class="detail-item">
+                                    <div class="detail-label">کد ملی:</div>
+                                    <div class="detail-value">@Model.ShenaseCodeMelli</div>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <div class="detail-label">شماره شناسنامه:</div>
+                                    <div class="detail-value">@Model.SabtShenasnamehNO</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">تلفن:</div>
+                                    <div class="detail-value">@Model.Tel</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">ایمیل:</div>
+                                    <div class="detail-value">@Model.Email</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-item">
+                                    <div class="detail-label">نام شرکت:</div>
+                                    <div class="detail-value">@Model.Name</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">:نوع شرکت</div>
+                                    <div class="detail-value">@Model.CompanyType</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">شناسه ملی:</div>
+                                    <div class="detail-value">@Model.ShenaseCodeMelli</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">کداقتصادی:</div>
+                                    <div class="detail-value">@Model.EghtesadiNO</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">شماره ثبت:</div>
+                                    <div class="detail-value">@Model.SabtShenasnamehNO</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">تلفن:</div>
+                                    <div class="detail-value">@Model.Tel</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-label">ایمیل:</div>
+                                    <div class="detail-value">@Model.Email</div>
+                                </div>
+                            }
+                            
+
+                            
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">کدپستی</div>
+                                <div class="detail-value">@Model.PostNo</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">وب‌سایت</div>
+                                <div class="detail-value">@Model.Website</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">شهر</div>
+                                <div class="detail-value">@Model.City</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">آدرس</div>
+                                <div class="detail-value">@Model.Address</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">کدکارگاهی</div>
+                                <div class="detail-value">@Model.KargahiNo</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">شماره تأمین اجتماعی</div>
+                                <div class="detail-value">@Model.TaminNo</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="border-bottom pb-2">مدارک ضمیمه</h6>
+                            <div class="row">
+                                <div class="col-md-3 text-center">
+                                    <div class="file-preview">
+                                        <i class="fas fa-file-pdf fa-2x text-danger mb-2"></i>
+                                        <div class="small">روزنامه رسمی</div>
+                                        @if (!string.IsNullOrEmpty(Model.OfficialNewspaperFile))
+                                        {
+                                            <a href="~/uploads/customers/@Model.OfficialNewspaperFile" target="_blank" class="btn btn-sm btn-outline-primary mt-1">مشاهده</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">بارگذاری نشده</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 text-center">
+                                    <div class="file-preview">
+                                        <i class="fas fa-file-image fa-2x text-success mb-2"></i>
+                                        <div class="small">کارت ملی</div>
+                                        @if (!string.IsNullOrEmpty(Model.CartMelliFile))
+                                        {
+                                            <a href="~/uploads/customers/@Model.CartMelliFile" target="_blank" class="btn btn-sm btn-outline-primary mt-1">مشاهده</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">بارگذاری نشده</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 text-center">
+                                    <div class="file-preview">
+                                        <i class="fas fa-file-image fa-2x text-info mb-2"></i>
+                                        <div class="small">شناسنامه</div>
+                                        @if (!string.IsNullOrEmpty(Model.ShenasnamehFile))
+                                        {
+                                            <a href="~/uploads/customers/@Model.ShenasnamehFile" target="_blank" class="btn btn-sm btn-outline-primary mt-1">مشاهده</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">بارگذاری نشده</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 text-center">
+                                    <div class="file-preview">
+                                        <i class="fas fa-file-alt fa-2x text-warning mb-2"></i>
+                                        <div class="small">سایر مدارک</div>
+                                        @if (!string.IsNullOrEmpty(Model.OtherFile))
+                                        {
+                                            <a href="~/uploads/customers/@Model.OtherFile" target="_blank" class="btn btn-sm btn-outline-primary mt-1">مشاهده</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">بارگذاری نشده</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">تاریخ ثبت</div>
+                                <div class="detail-value">@Model.CreateAt?.ToString("yyyy/MM/dd")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">تاریخ آخرین ویرایش</div>
+                                <div class="detail-value">@(Model.UpdateAt?.ToString("yyyy/MM/dd") ?? "بدون ویرایش")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

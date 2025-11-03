@@ -1,0 +1,256 @@
+﻿@model DataAccess.Models.Supplement
+
+@{
+    ViewData["Title"] = "ثبت الحاقیه جدید";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/supplements.css">
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center">ثبت الحاقیه جدید</h1>
+        <p class="text-center mb-0">فرم ثبت اطلاعات الحاقیه یا تفاهم‌نامه جدید</p>
+    </div>
+</div>
+
+<div class="container fade-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="form-container">
+                <div class="form-header">
+                    <div class="form-header-icon">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                    <h3 class="text-secondary">ایجاد الحاقیه جدید</h3>
+                    <p class="text-muted mb-0">لطفاً اطلاعات الحاقیه را با دقت وارد کنید</p>
+                </div>
+
+                <form asp-action="Create" id="supplementForm" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ContractType" class="form-label">نوع سند *</label>
+                                <select asp-for="ContractType" class="form-select">
+                                    <option value="الحاقیه قرارداد">الحاقیه قرارداد</option>
+                                    <option value="تفاهم نامه">تفاهم نامه</option>
+                                </select>
+                                <span asp-validation-for="ContractType" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SupplementNumber" class="form-label">شماره الحاقیه *</label>
+                                <input asp-for="SupplementNumber" class="form-control" placeholder="شماره الحاقیه را وارد کنید" />
+                                <span asp-validation-for="SupplementNumber" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="SupplementSubject" class="form-label">موضوع الحاقیه *</label>
+                        <input asp-for="SupplementSubject" class="form-control" placeholder="موضوع الحاقیه را وارد کنید" />
+                        <span asp-validation-for="SupplementSubject" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="StartDate" class="form-label">تاریخ شروع</label>
+                                <input asp-for="StartDate" type="text" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="EndDate" class="form-label">تاریخ پایان</label>
+                                <input asp-for="EndDate" type="text" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="SupplementPeriod" class="form-label">مدت (روز)</label>
+                                <input asp-for="SupplementPeriod" class="form-control" placeholder="مدت به روز" />
+                                <span asp-validation-for="SupplementPeriod" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="DescriptionOfSupplementPeriod" class="form-label">شرح مدت</label>
+                        <textarea asp-for="DescriptionOfSupplementPeriod" class="form-control" rows="2" placeholder="شرح مدت الحاقیه"></textarea>
+                        <span asp-validation-for="DescriptionOfSupplementPeriod" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SupplementCost" class="form-label">مبلغ الحاقیه (ریال)</label>
+                                <input asp-for="SupplementCost" class="form-control" placeholder="مبلغ به ریال" />
+                                <span asp-validation-for="SupplementCost" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SupplementTitle" class="form-label">عنوان الحاقیه *</label>
+                                <input asp-for="SupplementTitle" class="form-control" placeholder="عنوان الحاقیه" />
+                                <span asp-validation-for="SupplementTitle" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="form-label">توضیحات</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="توضیحات تکمیلی"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <input type="hidden" id="OldContractsId" name="OldContractsId" />
+
+                            <div class="form-group">
+                                <label asp-for="ContractId" class="form-label">قرارداد مرجع *</label>
+                                <select asp-for="ContractId" class="form-select select2-contract" id="ContractId" name="ContractId">
+                                    <option value="">-- انتخاب قرارداد --</option>
+                                </select>
+                                <span asp-validation-for="ContractId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SupplementFile" class="form-label">فایل الحاقیه</label>
+                                <input asp-for="SupplementFile" type="file" accept=".pdf,.doc,.docx,.jpg,.png" class="form-control"  />
+                                <span asp-validation-for="SupplementFile" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-4 mt-4">
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-custom">
+                                <i class="fas fa-arrow-right me-2"></i>بازگشت به لیست
+                            </a>
+                            <button type="submit" class="btn btn-success btn-custom">
+                                <i class="fas fa-save me-2"></i>ثبت الحاقیه
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/i18n/fa.min.js"></script>
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            padding: 6px 12px;
+            border: 1px solid #ced4da;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 36px;
+            }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2 for contract search
+            $('.select2-contract').select2({
+                language: "fa",
+                placeholder: "جستجو و انتخاب قرارداد...",
+                allowClear: true,
+                ajax: {
+                    url: '@Url.Action("SearchContracts", "Supplements")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term, // search term
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function (data, params) {
+                        params.page = params.page || 1;
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: (params.page * 10) < data.totalCount
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 2,
+                templateResult: formatContract,
+                templateSelection: formatContractSelection
+            });
+
+            function formatContract(contract) {
+                if (contract.loading) return contract.text;
+
+                var $container = $(
+                    '<div class="contract-option">' +
+                        '<div class="contract-title"><strong>' + contract.title + '</strong></div>' +
+                        '<div class="contract-number text-muted">شماره: ' + contract.contractNumber + '</div>' +
+                        '<div class="contract-type small text-secondary">' +
+                            (contract.sourceType === "Old" ? "قرارداد قدیمی" : "قرارداد جدید") +
+                        '</div>' +
+                    '</div>'
+                );
+
+                return $container;
+            }
+
+            function formatContractSelection(contract) {
+                if (!contract.id) return contract.text;
+                return contract.contractNumber || contract.text;
+            }
+
+            // 📌 وقتی کاربر قرارداد را انتخاب می‌کند:
+            $('.select2-contract').on('select2:select', function(e) {
+                var selected = e.params.data;
+
+                // اگر قرارداد جدید است:
+                if (selected.sourceType === "New") {
+                    $('#ContractId').val(selected.id);
+                    $('#OldContractsId').val('');
+                }
+                // اگر قرارداد قدیمی است:
+                else if (selected.sourceType === "Old") {
+                    $('#ContractId').val('');
+                    $('#OldContractsId').val(selected.id);
+                }
+            });
+
+            // 📌 اگر قرارداد پاک شد:
+            $('.select2-contract').on('select2:clear', function() {
+                $('#ContractId').val('');
+                $('#OldContractsId').val('');
+            });
+        });
+    </script>
+
+
+    <script></script>
+
+
+
+    
+}

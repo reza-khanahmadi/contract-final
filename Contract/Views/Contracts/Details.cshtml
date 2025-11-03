@@ -1,0 +1,687 @@
+﻿@model DataAccess.Models.Contract
+
+@{
+    ViewData["Title"] = "جزئیات قرارداد";
+}
+
+<div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-1">
+                    <i class="fas fa-file-contract me-2"></i>
+                    @ViewData["Title"]
+                </h4>
+                <small class="opacity-75">شماره: @Model.ContractNumber</small>
+                <br />
+                <small class="opacity-75">تعداد الحاقیه: @Model.Supplements?.Count</small>
+            </div>
+            <div>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                    <i class="fas fa-edit me-1"></i>
+                    ویرایش
+                </a>
+                <a asp-action="NewContracts" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    بازگشت به لیست
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <!-- اطلاعات اصلی قرارداد -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <h5 class="d-inline-block">اطلاعات اصلی قرارداد</h5>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">عنوان قرارداد:</span>
+                        <span class="info-value">@Model.Title</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">شماره قرارداد:</span>
+                        <span class="info-value badge ">@Model.ContractNumber</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">طرف اول:</span>
+                        <span class="info-value">@Model.Party1</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">طرف دوم:</span>
+                        <span class="info-value">@(Model.Customers?.Name ?? "---")</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">مبلغ قرارداد:</span>
+                        <span class="info-value text-success fw-bold">@Model.Amount.ToString() ریال</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                   
+                    <div class="info-row">
+                        <span class="info-label">وضعیت:</span>
+                        <span class="info-value">
+                            <span class='status-badge @(Model.Status == "فعال" ? "status-active" : Model.Status == "غیرفعال" ? "status-inactive" : "status-pending")'>
+                                @Model.Status
+                            </span>
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">دپارتمان:</span>
+                        <span class="info-value">@(Model.Department?.DepartmentName ?? "---")</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">تاریخ ایجاد:</span>
+                        <span class="info-value">@Model.CreatedAt</span>
+                       
+                    </div>
+                    <div class="info-row">
+                        
+                        <span class="info-label">ایجادکننده:</span>
+                        <span>@Model.Author?.FirstName @Model.Author?.LastName</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تاریخ‌های مهم -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    <h5 class="d-inline-block">تاریخ‌ها</h5>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="date-card">
+                    <div class="date-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="date-content">
+                        <div class="date-label">تاریخ شروع</div>
+                        <div class="date-value">@(string.IsNullOrEmpty(Model.StartDate) ? "---" : Model.StartDate)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="date-card">
+                    <div class="date-icon">
+                        <i class="fas fa-flag-checkered"></i>
+                    </div>
+                    <div class="date-content">
+                        <div class="date-label">تاریخ پایان</div>
+                        <div class="date-value">@(string.IsNullOrEmpty(Model.EndDate) ? "---" : Model.EndDate)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="date-card">
+                    <div class="date-icon">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                    <div class="date-content">
+                        <div class="date-label">تاریخ قرارداد</div>
+                        <div class="date-value">@(string.IsNullOrEmpty(Model.ContractDate) ? "---" : Model.ContractDate)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جزئیات قرارداد -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    <h5 class="d-inline-block">جزئیات قرارداد</h5>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">دوره قرارداد:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.ContractPeriod) ? "---" : Model.ContractPeriod)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">توضیحات دوره:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.DescriptionOfContractPeriod) ? "---" : Model.DescriptionOfContractPeriod)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">ماهیت قرارداد:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.NatureContract) ? "---" : Model.NatureContract)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">هزینه قرارداد:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.ContractCost) ? "---" : Model.ContractCost)</span>
+                    </div>
+                    
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- مسئولین قرارداد -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-users me-2"></i>
+                    <h5 class="d-inline-block">مسئولین قرارداد</h5>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h6 class="card-subtitle mb-3 text-info">ناظر اجرایی</h6>
+                    <div class="info-row">
+                        <span class="info-label">ارائه دهنده:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.Presenter) ? "---" : Model.Presenter)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">نام:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.ExecutiveSupervisor) ? "---" : Model.ExecutiveSupervisor)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">موبایل:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.ExecutiveSupervisorMobile) ? "---" : Model.ExecutiveSupervisorMobile)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h6 class="card-subtitle mb-3 text-info">ناظر کارفرما</h6>
+                    <div class="info-row">
+                        <span class="info-label">نام:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.EmployerSupervisor) ? "---" : Model.EmployerSupervisor)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">موبایل:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.EmployerSupervisorMobile) ? "---" : Model.EmployerSupervisorMobile)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ضمانت‌نامه -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-file-invoice-dollar me-2"></i>
+                    <h5 class="d-inline-block">اطلاعات اوراق</h5>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">نام نماد:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.SymbolName) ? "---" : Model.SymbolName)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">تعداد:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.BondsNumber) ? "---" : Model.BondsNumber)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">قیمت:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.BondsPrice) ? "---" : Model.BondsPrice)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">قیمت بازخرید:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.RedemptionPrice) ? "---" : Model.RedemptionPrice)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">هزینه نگهداری:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.MaintenanceFee) ? "---" : Model.MaintenanceFee)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">سررسید اوراق:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.MaturityOfBonds) ? "---" : Model.MaturityOfBonds)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">نرخ اسمی:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.NominalRate) ? "---" : Model.NominalRate)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- هشدارها و توضیحات -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-bell me-2"></i>
+                    <h5 class="d-inline-block">هشدارها و توضیحات</h5>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">توضیحات هشدار:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.WarningDescription) ? "---" : Model.WarningDescription)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">تاریخ هشدار:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.AlertDate) ? "---" : Model.AlertDate)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">توضیحات:</span>
+                        <span class="info-value">@(string.IsNullOrEmpty(Model.Description) ? "---" : Model.Description)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- فایل قرارداد -->
+        @if (!string.IsNullOrEmpty(Model.ContractFile))
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="section-header">
+                        <i class="fas fa-file-pdf me-2"></i>
+                        <h5 class="d-inline-block">فایل قرارداد</h5>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="file-card">
+                        <div class="file-icon">
+                            <i class="fas fa-file-pdf text-danger"></i>
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name">فایل اصلی قرارداد</div>
+                            <div class="file-actions">
+                                <a href="@Model.ContractFile" class="btn btn-primary btn-sm" target="_blank">
+                                    <i class="fas fa-download me-1"></i>دانلود فایل
+                                </a>
+                                <a href="@Model.ContractFile" class="btn btn-outline-primary btn-sm" target="_blank">
+                                    <i class="fas fa-external-link-alt me-1"></i>مشاهده
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        @if (!string.IsNullOrEmpty(Model.ContractFile))
+        {
+            <dt class="col-sm-3">📎 فایل قرارداد</dt>
+            <dd class="col-sm-9">
+                <a href="~/uploads/contracts/@Model.ContractFile" class="btn btn-outline-primary btn-sm" target="_blank">
+                    دانلود قرارداد
+                </a>
+            </dd>
+        }
+
+        @if (Model.Attachments != null && Model.Attachments.Any())
+        {
+            <dt class="col-sm-3">ضمائم</dt>
+            <dd class="col-sm-9">
+                <ul class="list-group list-group-flush">
+                    @foreach (var attach in Model.Attachments)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@attach.FileName</span>
+                            <a href="~/uploads/contracts/attachments/@attach.FileName" class="btn btn-sm btn-outline-secondary" target="_blank">
+                                دانلود
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </dd>
+        }
+
+
+        <!-- الحاقیه‌های قرارداد -->
+        <div class="row">
+            <div class="col-12">
+                <div class="section-header">
+                    <i class="fas fa-file-plus me-2"></i>
+                    <h5 class="d-inline-block">الحاقیه‌های قرارداد</h5>
+                    <span class="badge bg-info ms-2">@(Model.Supplements?.Count ?? 0)</span>
+                </div>
+            </div>
+
+            <div class="col-12">
+                @if (Model.Supplements != null && Model.Supplements.Any())
+                {
+                    <div class="supplements-container">
+                        @foreach (var supplement in Model.Supplements)
+                        {
+                            <div class="supplement-card">
+                                <div class="supplement-header">
+                                    <div class="supplement-title">
+                                        <i class="fas fa-file-contract me-2 text-primary"></i>
+                                        <span>@(string.IsNullOrEmpty(supplement.SupplementTitle) ? "الحاقیه بدون عنوان" : supplement.SupplementTitle)</span>
+                                    </div>
+                                    <div class="supplement-actions">
+                                        <span class=" me-2">@supplement.SupplementId</span>
+                                        <button class="btn btn-sm btn-outline-primary supplement-toggle">
+                                            <i class="fas fa-chevron-down"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="supplement-details">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="info-row">
+                                                <span class="info-label">موضوع الحاقیه:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.SupplementSubject) ? "---" : supplement.SupplementSubject)</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">نوع قرارداد:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.ContractType) ? "---" : supplement.ContractType)</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">دوره الحاقیه:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.SupplementPeriod) ? "---" : supplement.SupplementPeriod)</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="info-row">
+                                                <span class="info-label">تاریخ شروع:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.StartDate) ? "---" : supplement.StartDate)</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">تاریخ پایان:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.EndDate) ? "---" : supplement.EndDate)</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">هزینه الحاقیه:</span>
+                                                <span class="info-value">@(string.IsNullOrEmpty(supplement.SupplementCost) ? "---" : supplement.SupplementCost)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(supplement.Description))
+                                    {
+                                        <div class="info-row-full">
+                                            <span class="info-label">توضیحات:</span>
+                                            <span class="info-value">@supplement.Description</span>
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(supplement.SupplementFile))
+                                    {
+                                        <div class="supplement-file">
+                                            <a href="@supplement.SupplementFile" class="btn btn-outline-success btn-sm" target="_blank">
+                                                <i class="fas fa-download me-1"></i>دانلود فایل الحاقیه
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-file-excel text-muted fa-3x mb-3"></i>
+                        <p class="text-muted">هیچ الحاقیه‌ای برای این قرارداد ثبت نشده است.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* استایل‌های عمومی */
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* بخش‌بندی‌ها */
+    .section-header {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.5rem;
+        color: #495057;
+    }
+
+        .section-header h5 {
+            color: #495057;
+            font-weight: 600;
+        }
+
+    /* کارت‌های اطلاعات */
+    .info-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid #e9ecef;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+    .info-row-full {
+        padding: 0.75rem 0;
+        border-top: 1px solid #e9ecef;
+        margin-top: 0.75rem;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #6c757d;
+        min-width: 140px;
+    }
+
+    .info-value {
+        color: #212529;
+        text-align: left;
+        flex: 1;
+    }
+
+    /* کارت تاریخ */
+    .date-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .date-icon {
+        background: #e9ecef;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 1rem;
+        color: #6c757d;
+        font-size: 1.25rem;
+    }
+
+    .date-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+    }
+
+    .date-value {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    /* وضعیت‌ها */
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .status-active {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-inactive {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    /* فایل */
+    .file-card {
+        display: flex;
+        align-items: center;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .file-icon {
+        font-size: 2rem;
+        margin-left: 1rem;
+    }
+
+    .file-details {
+        flex: 1;
+    }
+
+    .file-name {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* الحاقیه‌ها */
+    .supplements-container {
+        margin-top: 1rem;
+    }
+
+    .supplement-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .supplement-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .supplement-title {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .supplement-details {
+        padding: 1.25rem;
+        display: none;
+    }
+
+        .supplement-details.show {
+            display: block;
+        }
+
+    .supplement-toggle {
+        transition: transform 0.3s ease;
+    }
+
+        .supplement-toggle.rotated {
+            transform: rotate(180deg);
+        }
+
+    .supplement-file {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e9ecef;
+    }
+
+    /* حالت خالی */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #6c757d;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // مدیریت نمایش/پنهان کردن جزئیات الحاقیه
+            const supplementToggles = document.querySelectorAll('.supplement-toggle');
+
+            supplementToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const supplementCard = this.closest('.supplement-card');
+                    const supplementDetails = supplementCard.querySelector('.supplement-details');
+
+                    supplementDetails.classList.toggle('show');
+                    this.classList.toggle('rotated');
+                });
+            });
+        });
+    </script>
+}

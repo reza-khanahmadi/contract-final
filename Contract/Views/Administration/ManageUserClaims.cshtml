@@ -1,0 +1,116 @@
+﻿@using DataAccess.ViewModels
+@model UserClaimsViewModel
+
+@{
+    ViewData["Title"] = "مدیریت دسترسی‌های کاربر";
+}
+
+<form asp-action="ManageUserClaims" method="post">
+    <input type="hidden" asp-for="UserId" />
+
+    <div class="card shadow-lg">
+        <div class="card-header bg-warning text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-user-shield me-2"></i>
+                @ViewData["Title"]
+            </h4>
+        </div>
+
+        <div class="card-body">
+            @if (Model.Claims.Any())
+            {
+                <div class="row">
+                    @for (int i = 0; i < Model.Claims.Count; i++)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="claim-selection-card @(Model.Claims[i].IsSelected ? "selected" : "")">
+                                <input type="hidden" asp-for="@Model.Claims[i].ClaimType" />
+
+                                <div class="form-check">
+                                    <input asp-for="@Model.Claims[i].IsSelected" class="form-check-input claim-checkbox" />
+                                    <label asp-for="@Model.Claims[i].IsSelected" class="form-check-label w-100">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold">@Model.Claims[i].ClaimType</span>
+                                            @if (Model.Claims[i].IsSelected)
+                                            {
+                                                <span class="badge bg-success">فعال</span>
+                                            }
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    تغییرات در دسترسی‌ها بلافاصله اعمال می‌شوند
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-shield-alt text-muted fa-3x mb-3"></i>
+                    <h5 class="text-muted">هیچ دسترسی‌ای تعریف نشده است</h5>
+                </div>
+            }
+        </div>
+
+        <div class="card-footer">
+            <div class="d-flex justify-content-between">
+                <a asp-action="EditUser" asp-route-id="@Model.UserId" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    بازگشت
+                </a>
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save me-1"></i>
+                    بروزرسانی دسترسی‌ها
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    .claim-selection-card {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .claim-selection-card.selected {
+            border-color: #ffc107;
+            background-color: #fffdf6;
+        }
+
+        .claim-selection-card:hover {
+            border-color: #86b7fe;
+            background-color: #f8f9fa;
+        }
+
+    .claim-checkbox {
+        transform: scale(1.2);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.claim-checkbox');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const card = this.closest('.claim-selection-card');
+                    if (this.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+            });
+        });
+    </script>
+}

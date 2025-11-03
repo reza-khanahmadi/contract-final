@@ -1,0 +1,120 @@
+﻿@* Shared/_LocalLoaderPartial.cshtml *@
+<div class="local-loader-overlay">
+    <div class="local-loader-container">
+        <div class="local-loader">
+            <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="text-secondary fw-bold mt-2 small">در حال بارگذاری...</div>
+    </div>
+</div>
+
+<style>
+    /* پوشش Loader که بخش را تار می‌کند */
+    .local-loader-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.75);
+        display: none;
+        z-index: 100;
+        transition: opacity 0.3s ease;
+        opacity: 0;
+        border-radius: 0.5rem;
+    }
+
+        .local-loader-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+    /* ظرف Loader که دقیق وسط قرار می‌گیرد */
+    .local-loader-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+    /* خود Loader */
+    .local-loader {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+        .local-loader span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6c757d;
+            animation: bounce 1.2s infinite ease-in-out;
+        }
+
+            .local-loader span:nth-child(1) {
+                animation-delay: 0s;
+            }
+
+            .local-loader span:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .local-loader span:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+            .local-loader span:nth-child(4) {
+                animation-delay: 0.6s;
+            }
+
+    @@keyframes bounce {
+        0%, 80%, 100%
+
+    {
+        transform: scale(0.4);
+        opacity: 0.4;
+    }
+
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    }
+</style>
+
+<script>
+    // نمایش Loader محلی (در داخل div خاص)
+    window.showLocalLoader = function (selector) {
+        const target = $(selector);
+        // اگر position والد تنظیم نشده باشد، relative می‌کنیم
+        if (target.css("position") === "static") {
+            target.css("position", "relative");
+        }
+
+        let loader = target.find(".local-loader-overlay");
+        if (loader.length === 0) {
+            loader = $(`
+                <div class='local-loader-overlay'>
+                    <div class='local-loader-container'>
+                        <div class='local-loader'>
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <div class='text-secondary fw-bold mt-2 small'>در حال بارگذاری...</div>
+                    </div>
+                </div>`);
+            target.append(loader);
+        }
+
+        loader.show().addClass("show");
+    };
+
+    // پنهان‌سازی Loader محلی
+    window.hideLocalLoader = function (selector) {
+        const loader = $(selector).find(".local-loader-overlay");
+        loader.removeClass("show");
+        setTimeout(() => loader.hide(), 300);
+    };
+</script>

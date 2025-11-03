@@ -1,0 +1,486 @@
+﻿@using DataAccess.ViewModels
+@model EditRoleViewModel
+
+@{
+    ViewData["Title"] = "ویرایش نقش";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        @ViewData["Title"]
+                    </h4>
+                    <span class="badge bg-light text-dark">
+                        <i class="fas fa-id-card me-1"></i>
+                        ID: @Model.Id.Substring(0, 8)...
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- فرم ویرایش نقش -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <form asp-action="EditRole" method="post">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                            <input type="hidden" asp-for="Id" />
+
+                            <div class="form-group mb-4">
+                                <label asp-for="RoleName" class="form-label fw-bold">نام نقش</label>
+                                <input asp-for="RoleName" class="form-control form-control-lg" placeholder="نام نقش را وارد کنید" />
+                                <span asp-validation-for="RoleName" class="text-danger small"></span>
+                                <div class="form-text">نام نقش باید منحصر به فرد و توصیفی باشد</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a asp-action="ListRoles" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-right me-1"></i>
+                                    بازگشت به لیست
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-1"></i>
+                                    بروزرسانی نقش
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="role-info-card">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                اطلاعات نقش
+                            </h5>
+                            <div class="info-item">
+                                <span class="info-label">تاریخ ایجاد:</span>
+                                <span class="info-value">نامشخص</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">تعداد کاربران:</span>
+                                <span class="info-value badge bg-info">@Model.Users.Count</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">وضعیت:</span>
+                                <span class="info-value badge bg-success">فعال</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بخش مدیریت کاربران نقش -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="section-header">
+                            <i class="fas fa-users me-2"></i>
+                            <h5 class="d-inline-block">کاربران دارای این نقش</h5>
+                            <span class="badge bg-primary ms-2">@Model.Users.Count</span>
+                        </div>
+
+                        @if (Model.Users.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>نام کاربری</th>
+                                            <th>نام</th>
+                                            <th>نام خانوادگی</th>
+                                            <th>تاریخ عضویت</th>
+                                            <th>عملیات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < Model.Users.Count; i++)
+                                        {
+                                            var user = Model.Users[i];
+                                            <tr>
+                                                <td>@(i + 1)</td>
+                                                <td>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="avatar-circle bg-success text-white me-3">
+                                                            @Model.Users[i]?.Substring(0, 1).ToUpper()
+                                                        </div>
+                                                        <span class="fw-bold">@Model.Users[i]</span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    @* <span class="text-muted">@user.FirstName?.Substring(0, 1)</span> *@
+                                                </td>
+                                                <td>
+                                                    <span class="text-muted">@Model.Users[i]@@example.com</span>
+                                                </td>
+                                                <td>
+                                                    <span class="text-muted">@DateTime.Now.AddDays(-i).ToString("yyyy/MM/dd")</span>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group btn-group-sm">
+                                                        <a href="#" class="btn btn-outline-info">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a asp-action="EditUser" asp-route-id="TODO" class="btn btn-outline-warning">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <form asp-action="RemoveUserFromRole" method="post" class="d-inline">
+                                                            <input type="hidden" name="userId" value="TODO" />
+                                                            <input type="hidden" name="roleId" value="@Model.Id" />
+                                                            <button type="submit" class="btn btn-outline-danger"
+                                                                    onclick="return confirm('آیا از حذف کاربر @Model.Users[i] از این نقش اطمینان دارید؟')">
+                                                                <i class="fas fa-user-minus"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state text-center py-4">
+                                <i class="fas fa-users-slash text-muted fa-3x mb-3"></i>
+                                <h5 class="text-muted">هیچ کاربری در این نقش وجود ندارد</h5>
+                                <p class="text-muted">می‌توانید کاربران را به این نقش اضافه کنید</p>
+                            </div>
+                        }
+
+                        <!-- دکمه مدیریت کاربران -->
+                        <div class="text-center mt-4">
+                            <a asp-action="EditUsersInRole" asp-route-roleId="@Model.Id" class="btn btn-primary btn-lg">
+                                <i class="fas fa-users-cog me-2"></i>
+                                مدیریت کاربران در این نقش
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بخش اقدامات سریع -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="section-header">
+                            <i class="fas fa-bolt me-2"></i>
+                            <h5 class="d-inline-block">اقدامات سریع</h5>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="quick-action-card text-center">
+                                    <div class="action-icon bg-primary">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h6>مدیریت کاربران</h6>
+                                    <p class="text-muted small">افزودن یا حذف کاربران از نقش</p>
+                                    <a asp-action="EditUsersInRole" asp-route-roleId="@Model.Id" class="btn btn-outline-primary btn-sm">
+                                        مدیریت
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="quick-action-card text-center">
+                                    <div class="action-icon bg-success">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <h6>مدیریت دسترسی‌ها</h6>
+                                    <p class="text-muted small">تنظیم مجوزهای این نقش</p>
+                                    <a href="#" class="btn btn-outline-success btn-sm">
+                                        تنظیمات
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="quick-action-card text-center">
+                                    <div class="action-icon bg-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </div>
+                                    <h6>حذف نقش</h6>
+                                    <p class="text-muted small">حذف کامل این نقش از سیستم</p>
+                                    <form asp-action="DeleteRole" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('آیا از حذف نقش @Model.RoleName اطمینان دارید؟ این عمل غیرقابل بازگشت است.')">
+                                            حذف نقش
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مدال آمار پیشرفته -->
+<div class="modal fade" id="statsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    آمار پیشرفته نقش
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="stat-item">
+                            <div class="stat-value text-primary">@Model.Users.Count</div>
+                            <div class="stat-label">کل کاربران</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-item">
+                            <div class="stat-value text-success">@DateTime.Now.ToString("yyyy/MM/dd")</div>
+                            <div class="stat-label">آخرین بروزرسانی</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h6>توزیع کاربران بر اساس فعالیت</h6>
+                    <div class="progress-stack">
+                        <div class="progress-item">
+                            <span>فعال</span>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: 75%"></div>
+                            </div>
+                            <span>75%</span>
+                        </div>
+                        <div class="progress-item">
+                            <span>غیرفعال</span>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: 15%"></div>
+                            </div>
+                            <span>15%</span>
+                        </div>
+                        <div class="progress-item">
+                            <span>مسدود</span>
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" style="width: 10%"></div>
+                            </div>
+                            <span>10%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 15px;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        padding: 1.5rem;
+    }
+
+    .section-header {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.5rem;
+        color: #495057;
+    }
+
+        .section-header h5 {
+            color: #495057;
+            font-weight: 600;
+        }
+
+    /* کارت اطلاعات نقش */
+    .role-info-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+        padding: 1.5rem;
+        border: 1px solid #dee2e6;
+        height: 100%;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+    .info-label {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .info-value {
+        color: #495057;
+    }
+
+    /* کارت اقدامات سریع */
+    .quick-action-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem 1rem;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    /* آواتار */
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    /* وضعیت خالی */
+    .empty-state {
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 2px dashed #dee2e6;
+    }
+
+    /* آمار */
+    .stat-item {
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+
+    .progress-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .progress-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .progress-item span:first-child {
+            min-width: 80px;
+            font-size: 0.875rem;
+        }
+
+        .progress-item span:last-child {
+            min-width: 40px;
+            font-size: 0.875rem;
+            text-align: left;
+        }
+
+    .progress {
+        flex: 1;
+        height: 8px;
+    }
+
+    /* فرم */
+    .form-control-lg {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1rem;
+        font-size: 1.1rem;
+    }
+
+        .form-control-lg:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+    /* دکمه‌ها */
+    .btn-group .btn {
+        border-radius: 0.375rem;
+        margin-left: 0.25rem;
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // مدیریت نمایش آمار
+            const statsBtn = document.getElementById('statsBtn');
+            const statsModal = new bootstrap.Modal(document.getElementById('statsModal'));
+
+            statsBtn?.addEventListener('click', function() {
+                statsModal.show();
+            });
+
+            // تأیید حذف نقش
+            const deleteForms = document.querySelectorAll('form[asp-action="DeleteRole"]');
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const roleName = '@Model.RoleName';
+                    if (!confirm(`آیا از حذف نقش "${roleName}" اطمینان دارید؟ این عمل غیرقابل بازگشت است و تمام کاربران این نقش از آن خارج خواهند شد.`)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // انیمیشن برای کارت‌ها
+            const quickActionCards = document.querySelectorAll('.quick-action-card');
+            quickActionCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+}

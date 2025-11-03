@@ -1,0 +1,123 @@
+﻿@using DataAccess.ViewModels
+@model List<UserRolesViewModel>
+
+@{
+    ViewData["Title"] = "مدیریت نقش‌های کاربر";
+    var userId = ViewBag.userId;
+}
+
+<form asp-action="ManageUserRoles" method="post">
+    <input type="hidden" name="userId" value="@userId" />
+
+    <div class="card shadow-lg">
+        <div class="card-header bg-info text-white">
+            <h4 class="mb-0">
+                <i class="fas fa-user-tag me-2"></i>
+                @ViewData["Title"]
+            </h4>
+        </div>
+
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="role-selection-card @(Model[i].IsSelected ? "selected" : "")">
+                                <input type="hidden" asp-for="@Model[i].RoleId" />
+                                <input type="hidden" asp-for="@Model[i].RoleName" />
+
+                                <div class="form-check">
+                                    <input asp-for="@Model[i].IsSelected" class="form-check-input role-checkbox" />
+                                    <label asp-for="@Model[i].IsSelected" class="form-check-label w-100">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-bold">@Model[i].RoleName</span>
+                                            @if (Model[i].IsSelected)
+                                            {
+                                                <span class="badge bg-success">فعال</span>
+                                            }
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    نقش‌های انتخاب شده برای کاربر اعمال خواهند شد
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle text-warning fa-3x mb-3"></i>
+                    <h5 class="text-muted">هیچ نقشی در سیستم تعریف نشده است</h5>
+                </div>
+            }
+        </div>
+
+        <div class="card-footer">
+            <div class="d-flex justify-content-between">
+                <a asp-action="EditUser" asp-route-id="@userId" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right me-1"></i>
+                    بازگشت
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-1"></i>
+                    ذخیره تغییرات
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    .role-selection-card {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .role-selection-card.selected {
+            border-color: #198754;
+            background-color: #f8fff9;
+        }
+
+        .role-selection-card:hover {
+            border-color: #86b7fe;
+            background-color: #f8f9fa;
+        }
+
+    .role-checkbox {
+        transform: scale(1.2);
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        padding-right: 2rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.role-checkbox');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const card = this.closest('.role-selection-card');
+                    if (this.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+            });
+        });
+    </script>
+}

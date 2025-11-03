@@ -1,0 +1,131 @@
+﻿@model DataAccess.Models.Supplement
+
+@{
+    ViewData["Title"] = "جزئیات الحاقیه";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="~/css/supplements.css">
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="text-center">جزئیات الحاقیه</h1>
+        <p class="text-center mb-0">مشاهده کامل اطلاعات الحاقیه</p>
+    </div>
+</div>
+
+<div class="container fade-in">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card detail-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-contract me-2"></i>اطلاعات الحاقیه
+                    </h5>
+                    <div>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>ویرایش
+                        </a>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-list me-1"></i>لیست الحاقیه‌ها
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">نوع سند</div>
+                                <div class="detail-value">
+                                    <span class="status-badge @(Model.ContractType == "الحاقیه قرارداد" ? "badge-contract" : "badge-memo")">
+                                        @Model.ContractType
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">شماره الحاقیه</div>
+                                <div class="detail-value">@Model.SupplementNumber</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">موضوع الحاقیه</div>
+                                <div class="detail-value">@Model.SupplementSubject</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">عنوان الحاقیه</div>
+                                <div class="detail-value">@Model.SupplementTitle</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">تاریخ شروع</div>
+                                <div class="detail-value">@Model.StartDate</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">تاریخ پایان</div>
+                                <div class="detail-value">@Model.EndDate</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">مدت الحاقیه</div>
+                                <div class="detail-value">@Model.SupplementPeriod روز</div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">مبلغ الحاقیه</div>
+                                <div class="detail-value">
+                                    <span class="amount">@Model.SupplementCost</span> ریال
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">قرارداد مرجع</div>
+                                <div class="detail-value">
+                                    <span class="badge bg-secondary">@Model.Contract?.ContractNumber</span>
+                                    <span class="badge bg-secondary">@Model.OldContracts?.ContractNumber</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-label">ثبت کننده</div>
+                                <div class="detail-value">@Model.Author?.FirstName @Model.Author?.LastName</div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.SupplementFile))
+                            {
+                                <div class="detail-item">
+                                    <div class="detail-label">فایل الحاقیه</div>
+                                    <div class="detail-value">
+                                        <a href="@Model.SupplementFile" class="btn btn-sm btn-outline-primary" target="_blank">
+                                            <i class="fas fa-download me-1"></i>دانلود فایل
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="detail-item">
+                            <div class="detail-label">توضیحات</div>
+                            <div class="detail-value">@Model.Description</div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.DescriptionOfSupplementPeriod))
+                    {
+                        <div class="detail-item">
+                            <div class="detail-label">شرح مدت</div>
+                            <div class="detail-value">@Model.DescriptionOfSupplementPeriod</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

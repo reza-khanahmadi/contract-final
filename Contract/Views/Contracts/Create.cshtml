@@ -1,0 +1,575 @@
+﻿@model DataAccess.Models.Contract
+
+@{
+    ViewData["Title"] = "ایجاد قرارداد جدید";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="page-header d-flex justify-content-between align-items-center mb-4">
+            <h1 class="display-6 text-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                @ViewData["Title"]
+            </h1>
+            <a href="/Contracts/CombinedIndex" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right me-2"></i>
+                بازگشت به لیست
+            </a>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">خانه</a></li>
+                <li class="breadcrumb-item"><a href="/Contracts/CombinedIndex">قراردادها</a></li>
+                <li class="breadcrumb-item active">ایجاد جدید</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <ul class="nav nav-tabs card-header-tabs" id="contractTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#basic" type="button" role="tab">
+                            <i class="bi bi-info-circle me-2"></i>
+                            اطلاعات پایه
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="financial-tab" data-bs-toggle="tab" data-bs-target="#financial" type="button" role="tab">
+                            <i class="bi bi-currency-dollar me-2"></i>
+                            اطلاعات مالی
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="parties-tab" data-bs-toggle="tab" data-bs-target="#parties" type="button" role="tab">
+                            <i class="bi bi-people me-2"></i>
+                            طرفین قرارداد
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="files-tab" data-bs-toggle="tab" data-bs-target="#files" type="button" role="tab">
+                            <i class="bi bi-paperclip me-2"></i>
+                            فایل‌ها
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="createForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="tab-content" id="contractTabsContent">
+                        <!-- Basic Information Tab -->
+                        <div class="tab-pane fade show active" id="basic" role="tabpanel">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Title" class="form-label required">موضوع</label>
+                                    <input asp-for="Title" class="form-control" placeholder="عنوان قرارداد را وارد کنید" />
+                                    <span asp-validation-for="Title" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ContractNumber" class="form-label required">شماره قرارداد</label>
+                                    <input asp-for="ContractNumber" class="form-control" placeholder="شماره قرارداد را وارد کنید" />
+                                    <span>نحوه صحیح شماره قرارداد : 11228/ق/04</span>
+                                    <span asp-validation-for="ContractNumber" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="DepartmentId" class="form-label required">واحد مرتبط</label>
+                                    <select asp-for="DepartmentId" asp-items="ViewBag.DepartmentId" class="form-select select2">
+                                        <option value="">--- انتخاب واحد مربوطه ---</option>
+                                    </select>
+                                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ContractType" class="form-label">نوع قرارداد</label>
+                                   
+                                    <select asp-for="ContractType" class="form-select">
+                                        <option value="قرارداد">قرارداد</option>
+                                        <option value="تفاهم نامه">تفاهم نامه</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="StartDate" class="form-label">تاریخ شروع</label>
+                                    <input asp-for="StartDate" type="text" class="form-control persian-datepicker" placeholder="تاریخ شروع" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="EndDate" class="form-label">تاریخ پایان</label>
+                                    <input asp-for="EndDate" type="text" class="form-control persian-datepicker" placeholder="تاریخ پایان" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label asp-for="Description" class="form-label">توضیحات</label>
+                                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="توضیحات قرارداد"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Information Tab -->
+                        <div class="tab-pane fade" id="financial" role="tabpanel">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Amount" class="form-label required">مبلغ</label>
+                                    <div class="input-group">
+                                        <input asp-for="Amount" class="form-control" placeholder="مبلغ قرارداد" />
+                                        <span class="input-group-text">ریال</span>
+                                    </div>
+                                    <span asp-validation-for="Amount" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ContractCost" class="form-label">هزینه قرارداد</label>
+                                    <input asp-for="ContractCost" class="form-control" placeholder="هزینه قرارداد" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="NatureContract" class="form-label">ماهیت قرارداد</label>
+                                    <select asp-for="NatureContract" class="form-select">
+                                        <option value="درآمدی" >درآمدی</option>
+                                        <option value="هزینه‌ای">هزینه‌ای</option>
+                                        <option value="بدون مبلغ">بدون مبلغ</option>
+                                    </select>
+                                    
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Status" class="form-label">وضعیت</label>
+                                    <select asp-for="Status" class="form-select">
+                                        <option value="فعال">فعال</option>
+                                        <option value="پایان یافته">پایان یافته</option>
+                                        <option value="تعلیق">تعلیق</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parties Tab -->
+                        <div class="tab-pane fade" id="parties" role="tabpanel">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Party1" class="form-label required">کارفرما</label>
+                                    <input asp-for="Party1" class="form-control" placeholder="طرف اول قرارداد" />
+                                    <span asp-validation-for="Party1" class="text-danger small"></span>
+                                </div>
+
+                                @* <div class="col-md-6">
+                                    <label asp-for="CustomersId" class="form-label"></label>
+                                    <select asp-for="CustomersId" asp-items="ViewBag.CustomersId" class="form-select ">
+                                     
+                                        <option value="">--- انتخاب مشتری ---</option>
+                                    </select>
+                                    <span asp-validation-for="CustomersId" class="text-danger"></span>
+                                </div> *@
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomersId" class="form-label">مشتری</label><br/>
+                                    <select asp-for="CustomersId" class="form-select select2-customer"
+                                            data-ajax-url="@Url.Action("SearchCustomers", "Contracts")">
+                                        <option value="">--- جستجو و انتخاب مشتری ---</option>
+                                        @if (ViewBag.SelectedCustomer != null)
+                                        {
+                                            <option value="@ViewBag.SelectedCustomer.Id" selected>@ViewBag.SelectedCustomer.Name</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="CustomersId" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="EmployerSupervisor" class="form-label">نماینده کارفرما</label>
+                                    <input asp-for="EmployerSupervisor" class="form-control" placeholder="نماینده کارفرما..." />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="EmployerSupervisorMobile" class="form-label">موبایل نماینده کارفرما</label>
+                                    <input asp-for="EmployerSupervisorMobile" class="form-control" placeholder="موبایل نماینده کارفرما" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ExecutiveSupervisor" class="form-label">نماینده مشتری</label>
+                                    <input asp-for="ExecutiveSupervisor" class="form-control" placeholder="نماینده مشتری..." />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="ExecutiveSupervisorMobile" class="form-label">موبایل نماینده مشتری</label>
+                                    <input asp-for="ExecutiveSupervisorMobile" class="form-control" placeholder="موبایل نماینده مشتری" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="Employer" class="form-label"></label>
+                                    <input asp-for="Employer" class="form-control" placeholder="کارفرما" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Files Tab -->
+                        <div class="tab-pane fade" id="files" role="tabpanel">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">فایل قرارداد</label>
+                                    <input type="file" name="contractFile" class="form-control" accept=".pdf,.doc,.docx,.jpg,.png" />
+                                    <div class="form-text">فرمت‌های مجاز: PDF, Word, JPG, PNG (حداکثر 10MB)</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">فایل‌های پیوست</label>
+                                    <input type="file" name="attachments" multiple class="form-control" />
+                                    <div class="form-text">می‌توانید چندین فایل را انتخاب کنید</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div id="filePreview" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" id="prevTab" style="display: none;">
+                                    <i class="bi bi-arrow-right me-2"></i>
+                                    قبلی
+                                </button>
+                                <button type="button" class="btn btn-primary" id="nextTab">
+                                    بعدی
+                                    <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                                <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    ایجاد قرارداد
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Tab Navigation
+            const tabs = ['basic', 'financial', 'parties', 'files'];
+            let currentTab = 0;
+
+            function showTab(index) {
+                tabs.forEach((tab, i) => {
+                    $(`#${tab}-tab`).toggleClass('active', i === index);
+                    $(`#${tab}`).toggleClass('show active', i === index);
+                });
+
+                $('#prevTab').toggle(index > 0);
+                $('#nextTab').toggle(index < tabs.length - 1);
+                $('#submitBtn').toggle(index === tabs.length - 1);
+            }
+
+            $('#nextTab').click(function() {
+                if (currentTab < tabs.length - 1) {
+                    currentTab++;
+                    showTab(currentTab);
+                }
+            });
+
+            $('#prevTab').click(function() {
+                if (currentTab > 0) {
+                    currentTab--;
+                    showTab(currentTab);
+                }
+            });
+
+            // Customer Search with Select2 - Real-time
+            $('.select2-customer').select2({
+                dir: 'rtl',
+                language: 'fa',
+                ajax: {
+                    url: function() {
+                        return $('.select2-customer').data('ajax-url');
+                    },
+                    type: 'POST',
+                    dataType: 'json',
+                    delay: 100, // تاخیر 300 میلی‌ثانیه پس از تایپ کاربر
+                    data: function(params) {
+                        return {
+                            searchTerm: params.term, // متن جستجو
+                            page: params.page || 1,
+                            pageSize: 8
+                        };
+                    },
+                    processResults: function(data, params) {
+                        params.page = params.page || 1;
+
+                        return {
+                            results: data.items,
+                            pagination: {
+                                more: data.pagination?.more || (data.items && data.items.length === 10)
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                placeholder: 'نام مشتری را تایپ کنید...',
+                minimumInputLength: 1, // حداقل یک کاراکتر برای شروع جستجو
+                allowClear: true,
+                templateResult: formatCustomer,
+                templateSelection: formatCustomerSelection,
+                escapeMarkup: function(markup) {
+                    return markup;
+                }
+            });
+
+            function formatCustomer(customer) {
+                if (customer.loading) {
+                    return '<div class="text-muted"><i class="bi bi-search me-2"></i>در حال جستجو...</div>';
+                }
+
+                if (!customer.id) {
+                    return customer.text;
+                }
+
+                var html = `
+                    <div class="customer-result">
+                        <div class="fw-bold">${customer.text}</div>
+                        <div class="text-muted small">
+                            <span class="me-3"><i class="bi bi-telephone me-1"></i>${customer.phone || 'ندارد'}</span>
+                            <span><i class="bi bi-upc me-1"></i>${customer.code || 'ندارد'}</span>
+                        </div>
+                    </div>
+                `;
+
+                return html;
+            }
+
+            function formatCustomerSelection(customer) {
+                if (!customer.id) {
+                    return customer.text || 'انتخاب مشتری';
+                }
+
+                // نمایش فقط نام مشتری در باکس انتخاب شده
+                return customer.text;
+            }
+
+            // رویداد تغییر انتخاب
+            $('.select2-customer').on('select2:select', function(e) {
+                var selectedData = e.params.data;
+                console.log('مشتری انتخاب شد:', selectedData);
+            });
+
+            $('.select2-customer').on('select2:unselect', function(e) {
+                console.log('انتخاب مشتری لغو شد');
+            });
+
+            // File Preview
+            $('input[type="file"]').change(function() {
+                const files = $(this)[0].files;
+                const preview = $('#filePreview');
+                preview.empty();
+
+                if (files.length > 0) {
+                    const list = $('<div class="list-group"></div>');
+
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const item = $(`
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-file-earmark me-2"></i>
+                                    ${file.name}
+                                </div>
+                                <small class="text-muted">${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                            </div>
+                        `);
+                        list.append(item);
+                    }
+
+                    preview.append(list);
+                }
+            });
+
+            // Form Validation
+            $('#createForm').on('submit', function(e) {
+                const requiredFields = $(this).find('[required]');
+                let isValid = true;
+
+                requiredFields.each(function() {
+                    if (!$(this).val().trim()) {
+                        $(this).addClass('is-invalid');
+                        isValid = false;
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    showTab(0);
+                    $('#basic-tab').addClass('text-danger');
+
+                    // نمایش پیام خطا
+                    alert('لطفا فیلدهای اجباری را پر کنید');
+                }
+            });
+
+            // مقداردهی اولیه برای حالت ویرایش
+          
+        });
+    </script>
+
+    <style>
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .customer-result {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+            .customer-result:last-child {
+                border-bottom: none;
+            }
+
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            padding: 6px 12px;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow {
+                height: 36px;
+            }
+    </style>
+}
+
+    @* <script>
+        $(document).ready(function() {
+            // Tab Navigation
+            const tabs = ['basic', 'financial', 'parties', 'files'];
+            let currentTab = 0;
+
+            function showTab(index) {
+                tabs.forEach((tab, i) => {
+                    $(`#${tab}-tab`).toggleClass('active', i === index);
+                    $(`#${tab}`).toggleClass('show active', i === index);
+                });
+
+                $('#prevTab').toggle(index > 0);
+                $('#nextTab').toggle(index < tabs.length - 1);
+                $('#submitBtn').toggle(index === tabs.length - 1);
+            }
+
+            $('#nextTab').click(function() {
+                if (currentTab < tabs.length - 1) {
+                    currentTab++;
+                    showTab(currentTab);
+                }
+            });
+
+            $('#prevTab').click(function() {
+                if (currentTab > 0) {
+                    currentTab--;
+                    showTab(currentTab);
+                }
+            });
+
+            // Customer Search with Select2
+            $('.select2-customer').select2({
+                ajax: {
+                    url: $('.select2-customer').data('ajax-url'),
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            searchTerm: params.term,
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function(data) {
+                        return {
+                            results: data.items,
+                            pagination: {
+                                more: data.totalCount > 10
+                            }
+                        };
+                    }
+                },
+                placeholder: 'جستجو و انتخاب مشتری',
+                minimumInputLength: 2,
+                templateResult: formatCustomer,
+                templateSelection: formatCustomerSelection
+            });
+
+            function formatCustomer(customer) {
+                if (customer.loading) return 'در حال جستجو...';
+
+                return $(
+                    `<div>
+                        <strong>${customer.text}</strong>
+                        <div class="text-muted">
+                            <small>کد: ${customer.code} | تلفن: ${customer.phone}</small>
+                        </div>
+                    </div>`
+                );
+            }
+
+            function formatCustomerSelection(customer) {
+                return customer.text || 'انتخاب مشتری';
+            }
+
+            // File Preview
+            $('input[type="file"]').change(function() {
+                const files = $(this)[0].files;
+                const preview = $('#filePreview');
+                preview.empty();
+
+                if (files.length > 0) {
+                    const list = $('<div class="list-group"></div>');
+
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const item = $(`
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-file-earmark me-2"></i>
+                                    ${file.name}
+                                </div>
+                                <small class="text-muted">${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                            </div>
+                        `);
+                        list.append(item);
+                    }
+
+                    preview.append(list);
+                }
+            });
+
+            // Form Validation
+            $('#createForm').on('submit', function(e) {
+                const requiredFields = $(this).find('[required]');
+                let isValid = true;
+
+                requiredFields.each(function() {
+                    if (!$(this).val().trim()) {
+                        $(this).addClass('is-invalid');
+                        isValid = false;
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    showTab(0); // Return to first tab
+                    $('#basic-tab').addClass('text-danger');
+                }
+            });
+        });
+    </script> *@

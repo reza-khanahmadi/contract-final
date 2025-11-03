@@ -1,0 +1,467 @@
+﻿@model DataAccess.ViewModels.SeparateContractSearchViewModel
+@{
+    ViewData["Title"] = "جستجوی پیشرفته قراردادها";
+}
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-search me-2"></i>جستجوی پیشرفته قراردادها
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="post" id="searchForm">
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <!-- انتخاب نوع جستجو -->
+                <div class="col-md-12 mb-4">
+                    <div class="border rounded p-3 bg-light">
+                        <label class="form-label fw-bold">نوع جستجو:</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                @* <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="SearchType" id="searchBoth" value="Both" checked="@(Model.SearchType == "Both")">
+                                    <label class="form-check-label" for="searchBoth">
+                                        <i class="fas fa-layer-group me-1 text-primary"></i>
+                                        جستجو در همه قراردادها
+                                    </label>
+                                </div> *@
+
+
+
+
+
+
+
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="SearchType" id="searchNew" value="New" checked="@(Model.SearchType == "New")">
+                                    <label class="form-check-label" for="searchNew">
+                                        <i class="fas fa-plus-circle me-1 text-success"></i>
+                                        قراردادهای 1404/08 به بعد
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="SearchType" id="searchOld" value="Old" checked="@(Model.SearchType == "Old")">
+                                    <label class="form-check-label" for="searchOld">
+                                        <i class="fas fa-history me-1 text-secondary"></i>
+                                        قراردادهای قبل از 1404/08
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فیلدهای جستجو -->
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="ContractNumber" class="form-label"></label>
+                        <input asp-for="ContractNumber" class="form-control" placeholder="شماره قرارداد...">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="عنوان قرارداد...">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="Party1" class="form-label"></label>
+                        <input asp-for="Party1" class="form-control" placeholder="طرف اول قرارداد...">
+                    </div>
+
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Employer" class="form-label"></label>
+                        <input asp-for="Employer" class="form-control" placeholder="طرف دوم قرارداد...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- دکمه‌های action -->
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>جستجوی پیشرفته
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                            <i class="fas fa-eraser me-1"></i>پاک کردن
+                        </button>
+                        <button type="button" class="btn btn-success" id="quickSearchBtn">
+                            <i class="fas fa-bolt me-1"></i>جستجوی سریع
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- پیام‌ها -->
+        @if (Model.HasSearched)
+        {
+            <div class="mt-4">
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <div class="alert @(Model.Results.Any() ? "alert-success" : "alert-warning") alert-dismissible fade show">
+                        <i class="fas @(Model.Results.Any() ? "fa-check" : "fa-exclamation-triangle") me-2"></i>
+                        @Model.Message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- لودینگ -->
+        <div id="loading" class="text-center d-none mt-4">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">در حال جستجو...</span>
+            </div>
+            <p class="mt-2 text-muted">در حال جستجو...</p>
+        </div>
+
+        <!-- نتایج -->
+        <div id="resultsContainer" class="mt-4">
+            @if (Model.Results != null && Model.Results.Any())
+            {
+                <partial name="_SeparateSearchResultsPartial" model="Model.Results" />
+            }
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .search-type-card {
+        border: 2px solid transparent;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .search-type-card:hover {
+        border-color: #4e73df;
+        background-color: #f8f9ff;
+    }
+
+    .search-type-card.selected {
+        border-color: #4e73df;
+        background-color: #e3f2fd;
+    }
+
+    .form-check-input:checked {
+        background-color: #4e73df;
+        border-color: #4e73df;
+    }
+
+    .results-stats {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .contract-item {
+        border: 1px solid #e3e6f0;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .contract-item:hover {
+        border-color: #4e73df;
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+
+    .contract-header {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem 0.5rem 0 0;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .contract-body {
+        padding: 1.25rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+</style>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchForm = document.getElementById('searchForm');
+            const quickSearchBtn = document.getElementById('quickSearchBtn');
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            // ارسال فرم اصلی
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                performSearch();
+            });
+
+            // جستجوی سریع
+            quickSearchBtn.addEventListener('click', function() {
+                performQuickSearch();
+            });
+
+            // تغییر نوع جستجو
+            document.querySelectorAll('input[name="SearchType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    updateSearchTypeUI(this.value);
+                });
+            });
+
+            // مقداردهی اولیه UI
+            updateSearchTypeUI(document.querySelector('input[name="SearchType"]:checked').value);
+        });
+
+        function updateSearchTypeUI(searchType) {
+            // به‌روزرسانی ظاهر بر اساس نوع جستجو
+            const cards = document.querySelectorAll('.form-check');
+            cards.forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            const selectedCard = document.querySelector(`input[value="${searchType}"]`).closest('.form-check');
+            selectedCard.classList.add('selected');
+        }
+
+        function performSearch() {
+            const form = document.getElementById('searchForm');
+            form.submit();
+        }
+
+        async function performQuickSearch() {
+            const formData = new FormData(document.getElementById('searchForm'));
+            const searchData = {
+                ContractNumber: formData.get('ContractNumber'),
+                Title: formData.get('Title'),
+                Party1: formData.get('Party1'),
+                Employer: formData.get('Employer'),
+                SearchType: formData.get('SearchType')
+            };
+
+            showLoading();
+            clearResults();
+
+            try {
+                const response = await fetch('@Url.Action("QuickSeparateSearch")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(searchData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log("QuickSeparateSearch==>",data.data);
+                    displayResults(data.data, data.count, data.newCount, data.oldCount);
+                    showAlert(`تعداد ${data.count} قرارداد یافت شد`, 'success');
+                } else {
+                    showAlert(data.message, 'warning');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                showAlert('خطا در ارتباط با سرور', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(results, totalCount, newCount, oldCount) {
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="alert alert-info text-center py-4">
+                        <i class="fas fa-inbox fa-2x mb-3 text-muted"></i>
+                        <h5>هیچ قراردادی یافت نشد</h5>
+                        <p class="text-muted">هیچ قراردادی با مشخصات جستجو شده یافت نشد.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let statsHtml = '';
+            if (totalCount > 0) {
+                statsHtml = `
+                    <div class="results-stats">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <h4 class="mb-0">${totalCount.toLocaleString('fa-IR')}</h4>
+                                <small>کل قراردادها</small>
+                            </div>
+                            <div class="col-md-4">
+                                <h4 class="mb-0">${newCount.toLocaleString('fa-IR')}</h4>
+                                <small>قرارداد جدید</small>
+                            </div>
+                            <div class="col-md-4">
+                                <h4 class="mb-0">${oldCount.toLocaleString('fa-IR')}</h4>
+                                <small>قرارداد قدیمی</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            let resultsHtml = statsHtml;
+
+            results.forEach(contract => {
+                resultsHtml += `
+                    <div class="contract-item">
+                        <div class="contract-header">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-file-contract me-2"></i>
+                                        ${contract.contractNumber}
+                                    </h6>
+                                    <h5 class="mb-0">${contract.title}</h5>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <span class="badge ${contract.badgeClass}">
+                                        ${contract.sourceType === 'New' ? 'جدید' : 'قدیمی'}
+                                    </span>
+                                    <span class="badge ${contract.statusClass}">
+                                        ${contract.status}
+                                    </span>
+                                    ${contract.hasSupplements ?
+                                        `<span class="badge bg-info">
+                                            <i class="fas fa-paperclip"></i> ${contract.supplementsCount}
+                                        </span>` : ''
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="contract-body">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">طرف اول:</span>
+                                    <span class="info-value">${contract.party1 || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">مشتری:</span>
+                                    <span class="info-value">${contract.customerName || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">دپارتمان:</span>
+                                    <span class="info-value">${contract.department?.departmentName || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">نوع قرارداد:</span>
+                                    <span class="info-value">${contract.contractType || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">تاریخ شروع:</span>
+                                    <span class="info-value">${contract.startDate || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">تاریخ پایان:</span>
+                                    <span class="info-value">${contract.endDate || '-'}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">مبلغ:</span>
+                                    <span class="info-value">
+                                        ${contract.amount || '-'} ${contract.sourceType === 'New' && contract.amount ? 'ریال' : ''}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-end">
+                                <a href="${contract.detailsUrl}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>مشاهده جزئیات
+                                </a>
+                                ${contract.sourceType === 'New' ?
+                                    `<a href="/Contracts/Edit/${contract.id}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit me-1"></i>ویرایش
+                                    </a>` : ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsContainer.innerHTML = resultsHtml;
+        }
+
+        function showAlert(message, type) {
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show mt-3">
+                    <i class="fas ${getAlertIcon(type)} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            const form = document.getElementById('searchForm');
+            form.insertAdjacentHTML('afterend', alertHtml);
+        }
+
+        function getAlertIcon(type) {
+            switch (type) {
+                case 'success': return 'fa-check';
+                case 'warning': return 'fa-exclamation-triangle';
+                case 'danger': return 'fa-times-circle';
+                default: return 'fa-info-circle';
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('d-none');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.add('d-none');
+        }
+
+        function clearResults() {
+            resultsContainer.innerHTML = '';
+        }
+
+        function clearForm() {
+            document.getElementById('searchForm').reset();
+            clearResults();
+
+            // حذف alert ها
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => alert.remove());
+
+            // بازگرداندن UI به حالت اولیه
+            updateSearchTypeUI('Old');
+        }
+    </script>
+}
